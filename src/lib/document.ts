@@ -1,11 +1,13 @@
 import { SECTION_TITLES } from "@/data/resume-data";
+import { parseInline } from "@/lib/inline";
 import {
   displayUrl,
   getContactLinks,
+  getEmploymentRange,
   getSections,
   type SectionKey,
 } from "@/lib/resume";
-import type { ResumeData } from "@/lib/types";
+import type { Highlight, ResumeData } from "@/lib/types";
 
 export interface Link {
   href: string;
@@ -18,17 +20,27 @@ export interface Row {
   link: Link;
 }
 
+export type Inline =
+  | string
+  | { code: string }
+  | { strong: string }
+  | { label: string; link: Link };
+
+/** One role at an entry; `dates` is set only when the entry has several. */
+export interface EntryRole {
+  title?: string;
+  dates?: string;
+  description?: Inline[];
+  highlights: Inline[][];
+}
+
 export interface Entry {
   name: string;
   link?: Link;
   dates?: string;
-  role?: string;
-  description?: string;
-  highlights: string[];
+  roles: EntryRole[];
   tags: string[];
 }
-
-export type Inline = string | { code: string };
 
 export type Block =
   | { kind: "title"; name: string; tagline: string }
@@ -43,26 +55,39 @@ const web = (href: string): Link => ({ href, url: displayUrl(href) });
 const dates = (start: string, end: string | null) =>
   `${start} - ${end ?? "Present"}`;
 
+const rich = (text: string): Inline[] =>
+  parseInline(text).map((part) =>
+    typeof part === "string" ? part : { label: part.label, link: web(part.url) }
+  );
+
+const highlight = ({ lead, text }: Highlight): Inline[] =>
+  lead ? [{ strong: lead }, " ", ...rich(text)] : rich(text);
+
 const sections: Record<SectionKey, (data: ResumeData) => Block[]> = {
   summary: ({ summary }) => [{ kind: "paragraph", inlines: [summary] }],
   work: ({ work }) =>
-    work.map((job) => ({
-      kind: "entry",
-      name: job.company,
-      link: web(job.link),
-      dates: dates(job.start, job.end),
-      role: job.title,
-      description: job.description,
-      highlights: job.highlights ?? [],
-      tags: job.badges,
-    })),
+    work.map((job) => {
+      const range = getEmploymentRange(job);
+      return {
+        kind: "entry",
+        name: job.company,
+        link: web(job.link),
+        dates: dates(range.start, range.end),
+        roles: job.roles.map((role) => ({
+          title: `${role.title} · ${role.location}`,
+          dates: job.roles.length > 1 ? dates(role.start, role.end) : undefined,
+          description: role.description ? rich(role.description) : undefined,
+          highlights: role.highlights.map(highlight),
+        })),
+        tags: job.badges,
+      };
+    }),
   education: ({ education }) =>
     education.map((school) => ({
       kind: "entry",
       name: school.school,
       dates: dates(school.start, school.end),
-      role: school.degree,
-      highlights: [],
+      roles: [{ title: school.degree, highlights: [] }],
       tags: [],
     })),
   skills: ({ skills }) => [{ kind: "tags", tags: skills }],
@@ -71,8 +96,7 @@ const sections: Record<SectionKey, (data: ResumeData) => Block[]> = {
       kind: "entry",
       name: project.title,
       link: project.link ? web(project.link) : undefined,
-      description: project.description,
-      highlights: [],
+      roles: [{ description: [project.description], highlights: [] }],
       tags: project.techStack,
     })),
 };

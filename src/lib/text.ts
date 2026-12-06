@@ -1,4 +1,4 @@
-import type { Block, Entry, Row } from "@/lib/document";
+import type { Block, Entry, EntryRole, Inline, Row } from "@/lib/document";
 
 type Style = "bold" | "dim" | "plain";
 type Run = { text: string; style: Style };
@@ -32,13 +32,11 @@ function layout(part: Block): Line[] {
       return rows(part.rows);
     case "heading":
       return wrap([run(part.text.toLowerCase(), "dim")], WIDTH);
-    case "paragraph":
-      return wrap(
-        part.inlines.map((inline) =>
-          run(typeof inline === "string" ? inline : inline.code)
-        ),
-        MEASURE
-      );
+    case "paragraph": {
+      const notes: string[] = [];
+      const runs = part.inlines.flatMap((value) => inlineRuns(value, notes));
+      return [...wrap(runs, MEASURE), ...footnotes(notes)];
+    }
     case "entry":
       return entry(part);
     case "tags":
@@ -46,29 +44,51 @@ function layout(part: Block): Line[] {
   }
 }
 
-function entry({
-  name,
-  link,
-  dates,
-  role,
-  description,
-  highlights,
-  tags: badges,
-}: Entry): Line[] {
-  const marker = run("- ", "dim");
+function entry({ name, link, dates, roles, tags: badges }: Entry): Line[] {
+  const notes: string[] = [];
   return [
     ...spread([run(name, "bold")], dates ? [run(dates, "dim")] : [], WIDTH),
-    ...(role ? wrap([run(role)], MEASURE) : []),
-    ...(description ? wrap([run(description)], MEASURE) : []),
+    ...roles.flatMap((item) => role(item, notes)),
+    ...footnotes(notes),
+    ...(badges.length ? wrap(tags(badges, "dim"), MEASURE) : []),
+    ...(link ? wrap([run(link.url, "dim")], WIDTH) : []),
+  ];
+}
+
+function role(
+  { title, dates, description, highlights }: EntryRole,
+  notes: string[]
+): Line[] {
+  const marker = run("- ", "dim");
+  const runs = (values: Inline[]) =>
+    values.flatMap((value) => inlineRuns(value, notes));
+  return [
+    ...(title
+      ? spread([run(title)], dates ? [run(dates, "dim")] : [], MEASURE)
+      : []),
+    ...(description ? wrap(runs(description), MEASURE) : []),
     ...highlights.flatMap((item) =>
-      wrap([run(item)], MEASURE - 2).map((line, i) => [
+      wrap(runs(item), MEASURE - 2).map((line, i) => [
         i ? pad(2) : marker,
         ...line,
       ])
     ),
-    ...(badges.length ? wrap(tags(badges, "dim"), MEASURE) : []),
-    ...(link ? wrap([run(link.url, "dim")], WIDTH) : []),
   ];
+}
+
+/** Links become `label[n]`, with the URL listed under the entry as `[n] url`. */
+function inlineRuns(value: Inline, notes: string[]): Run[] {
+  if (typeof value === "string") return [run(value)];
+  if ("code" in value) return [run(value.code)];
+  if ("strong" in value) return [run(value.strong, "bold")];
+  notes.push(value.link.url);
+  return [run(value.label), run(`[${notes.length}]`, "dim")];
+}
+
+function footnotes(notes: string[]): Line[] {
+  return notes.flatMap((url, i) =>
+    wrap([run(`[${i + 1}]`, "dim"), run(` ${url}`, "dim")], WIDTH)
+  );
 }
 
 function rows(items: Row[]): Line[] {

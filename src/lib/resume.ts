@@ -1,7 +1,7 @@
 import "server-only";
 import { domainToUnicode } from "node:url";
 import { SECTION_TITLES } from "@/data/resume-data";
-import type { ResumeData, SocialIcon, WorkEntry } from "@/lib/types";
+import type { ResumeData, Role, SocialIcon, WorkEntry } from "@/lib/types";
 
 export type ContactIcon = SocialIcon | "globe" | "mail" | "phone";
 
@@ -19,8 +19,24 @@ export interface ContactLink {
   icon: ContactIcon;
 }
 
-export function getCurrentRole(work: WorkEntry[]): WorkEntry | undefined {
-  return work.find((job) => job.end === null);
+export interface CurrentRole extends Role {
+  company: string;
+  link: string;
+}
+
+export function getCurrentRole(work: WorkEntry[]): CurrentRole | undefined {
+  for (const { company, link, roles } of work) {
+    const role = roles.find(({ end }) => end === null);
+    if (role) return { ...role, company, link };
+  }
+}
+
+/** The whole stay at a company: first role's start to latest role's end. */
+export function getEmploymentRange({ roles }: WorkEntry): {
+  start: string;
+  end: string | null;
+} {
+  return { start: roles[roles.length - 1].start, end: roles[0].end };
 }
 
 export function getPageTitle({ name, work }: ResumeData): string {

@@ -8,15 +8,30 @@ export interface SocialLink {
   icon: SocialIcon;
 }
 
+/** A bullet. `text` may contain `[label](https://url)` links. */
+export interface Highlight {
+  /** Bold lead-in, e.g. "Retired PHP at Miro." */
+  lead?: string;
+  text: string;
+}
+
+export interface Role {
+  title: string;
+  location: string;
+  /** Display dates, e.g. "Aug 2023". */
+  start: string;
+  end: string | null;
+  /** One-line team intro. May contain `[label](https://url)` links. */
+  description?: string;
+  highlights: Highlight[];
+}
+
 export interface WorkEntry {
   company: string;
   link: string;
   badges: string[];
-  title: string;
-  start: string;
-  end: string | null;
-  description: string;
-  highlights?: string[];
+  /** Newest first. */
+  roles: Role[];
 }
 
 export interface EducationEntry {

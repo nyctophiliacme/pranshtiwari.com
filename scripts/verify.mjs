@@ -22,6 +22,25 @@ module.registerHooks({ load: loadTypeScriptAsModules });
 const { RESUME_DATA, SECTION_TITLES } = await import(
   "../src/data/resume-data.ts"
 );
+const inline = await import("../src/lib/inline.ts").catch((error) => ({
+  error,
+}));
+
+const roles = () => RESUME_DATA.work.flatMap((job) => job.roles);
+const highlights = () => [
+  ...roles().flatMap((role) => role.highlights),
+  ...RESUME_DATA.education.flatMap((school) => school.highlights ?? []),
+];
+const richTexts = () => [
+  ...roles().flatMap(({ description }) => (description ? [description] : [])),
+  ...highlights().map(({ text }) => text),
+];
+const INLINE_LINK = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g;
+const inlineLinks = () =>
+  richTexts().flatMap((text) =>
+    [...text.matchAll(INLINE_LINK)].map(([, label, url]) => ({ label, url }))
+  );
+const hasRoles = RESUME_DATA.work.every((job) => Array.isArray(job.roles));
 
 const read = (file) =>
   readFileSync(new URL(`../.next/server/app/${file}`, import.meta.url), "utf8");
@@ -140,6 +159,7 @@ const dataLinks = [
   ...RESUME_DATA.contact.social.map(({ url }) => url),
   ...RESUME_DATA.work.map(({ link }) => link),
   ...RESUME_DATA.projects.map(({ link }) => link),
+  ...(hasRoles ? inlineLinks().map(({ url }) => url) : []),
 ].filter(Boolean);
 
 const checks = [
@@ -262,8 +282,7 @@ const checks = [
   [
     "title names the current role",
     () => {
-      const role =
-        RESUME_DATA.work.find(({ end }) => end === null)?.title ?? "Resume";
+      const role = roles().find(({ end }) => end === null)?.title ?? "Resume";
       const title = decode(html.match(/<title>(.*?)<\/title>/)?.[1] ?? "");
       if (!title.includes(role)) return `"${title}" lacks "${role}"`;
     },
@@ -571,6 +590,122 @@ const checks = [
       if (href === undefined || new URL(href, site).href !== expected) {
         return `alternate is ${href}`;
       }
+    },
+  ],
+  [
+    "parseInline splits text into strings and links",
+    () => {
+      if (inline.error) return inline.error.message;
+      const parts = inline.parseInline(
+        "Read the [blog](https://example.com/a) and [docs](http://x.y/b)."
+      );
+      const expected = [
+        "Read the ",
+        { label: "blog", url: "https://example.com/a" },
+        " and ",
+        { label: "docs", url: "http://x.y/b" },
+        ".",
+      ];
+      if (JSON.stringify(parts) !== JSON.stringify(expected)) {
+        return `got ${JSON.stringify(parts)}`;
+      }
+    },
+  ],
+  [
+    "parseInline leaves text without a valid http(s) link as one string",
+    () => {
+      if (inline.error) return inline.error.message;
+      for (const text of [
+        "plain text",
+        "[x](javascript:alert(1))",
+        "[x](not a url)",
+        "[x] (https://a.b)",
+      ]) {
+        const parts = inline.parseInline(text);
+        if (JSON.stringify(parts) !== JSON.stringify([text])) {
+          return `${text} gave ${JSON.stringify(parts)}`;
+        }
+      }
+    },
+  ],
+  [
+    "the data exercises inline links, bold lead-ins and a multi-role entry",
+    () => {
+      const problems = [];
+      if (inlineLinks().length === 0) problems.push("no inline link");
+      if (!highlights().some(({ lead }) => lead)) problems.push("no lead-in");
+      if (!RESUME_DATA.work.some((job) => job.roles.length > 1)) {
+        problems.push("no multi-role entry");
+      }
+      if (problems.length > 0) return problems.join(", ");
+    },
+  ],
+  [
+    "no raw inline-link markup in the page",
+    () => {
+      const body = html.match(/<body\b.*<\/body>/s)?.[0] ?? html;
+      const visible = body
+        .replace(/<script\b.*?<\/script>/gs, "")
+        .replace(/<[^>]+>/g, "");
+      const raw = decode(visible).match(/\]\(https?:/g)?.length ?? 0;
+      if (raw > 0) return `found ${raw}`;
+    },
+  ],
+  [
+    "inline links render as anchors in the page, the markdown and the text",
+    () => {
+      const words = text.replace(/\s+/g, " ");
+      const plainMarkdown = unescape(markdown);
+      const problems = inlineLinks().flatMap(({ label, url }) => {
+        const anchors = [
+          ...html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs),
+        ].filter(
+          ([, href, inner]) =>
+            decode(href) === url &&
+            decode(inner.replace(/<[^>]+>/g, "")).trim().startsWith(label)
+        );
+        return [
+          ...(anchors.length ? [] : [`page lacks ${label} -> ${url}`]),
+          ...(plainMarkdown.includes(`[${label}](${url})`)
+            ? []
+            : [`markdown lacks [${label}](${url})`]),
+          ...(new RegExp(
+            `${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\[(\\d+)\\]`
+          ).test(words) &&
+          text.split(/\s+/).some((word) => showsUrl(word, url))
+            ? []
+            : [`text lacks ${label}[n] with ${url} on its own`]),
+        ];
+      });
+      if (problems.length > 0) return problems.join("; ");
+    },
+  ],
+  [
+    "highlight lead-ins render in bold",
+    () => {
+      const missing = highlights()
+        .filter(({ lead }) => lead)
+        .filter(({ lead }) => {
+          const strongs = [
+            ...html.matchAll(/<strong\b[^>]*>(.*?)<\/strong>/gs),
+          ].map(([, inner]) => decode(inner));
+          return !strongs.includes(lead);
+        })
+        .map(({ lead }) => lead);
+      if (missing.length > 0) return `missing ${missing.join(", ")}`;
+    },
+  ],
+  [
+    "multi-role entries show every role",
+    () => {
+      const wrong = articles("work").flatMap((article, index) => {
+        const { company, roles } = RESUME_DATA.work[index];
+        const found = article.match(/<h4[\s>]/g)?.length ?? 0;
+        return found === roles.length
+          ? []
+          : `${company} shows ${found} roles, expected ${roles.length}`;
+      });
+      if (wrong.length > 0) return wrong.join("; ");
     },
   ],
 ];

@@ -1,4 +1,4 @@
-import type { Block, Entry, Inline } from "@/lib/document";
+import type { Block, Entry, EntryRole, Inline } from "@/lib/document";
 
 export function renderMarkdown(blocks: Block[]): string {
   return `${blocks.map(markdown).join("\n\n")}\n`;
@@ -18,7 +18,7 @@ function markdown(part: Block): string {
     case "heading":
       return `## ${escapeText(part.text)}`;
     case "paragraph":
-      return startLine(part.inlines.map(inline).join(""));
+      return inlines(part.inlines);
     case "entry":
       return entry(part);
     case "tags":
@@ -26,29 +26,45 @@ function markdown(part: Block): string {
   }
 }
 
-function entry({
-  name,
-  link,
-  dates,
-  role,
-  description,
-  highlights,
-  tags,
-}: Entry): string {
+function entry({ name, link, dates, roles, tags }: Entry): string {
   const heading = link ? anchor(escapeText(name), link.href) : escapeText(name);
-  return [
-    `### ${heading}`,
-    line([role, dates].filter(Boolean).join(" · ")),
-    description && line(description),
-    highlights.map((item) => `- ${line(item)}`).join("\n"),
-    line(tags.join(" · ")),
-  ]
+  const [only] = roles;
+  const body =
+    roles.length === 1
+      ? [
+          line([only.title, dates].filter(Boolean).join(" · ")),
+          ...details(only),
+        ]
+      : [
+          dates && line(dates),
+          ...roles.flatMap((role) => [
+            [role.title && `**${escapeText(role.title)}**`, role.dates]
+              .filter(Boolean)
+              .join(" · "),
+            ...details(role),
+          ]),
+        ];
+  return [`### ${heading}`, ...body, line(tags.join(" · "))]
     .filter(Boolean)
     .join("\n\n");
 }
 
+function details({ description, highlights }: EntryRole): string[] {
+  return [
+    description ? inlines(description) : "",
+    highlights.map((item) => `- ${inlines(item)}`).join("\n"),
+  ];
+}
+
+function inlines(values: Inline[]): string {
+  return startLine(values.map(inline).join(""));
+}
+
 function inline(value: Inline): string {
-  return typeof value === "string" ? escapeText(value) : `\`${value.code}\``;
+  if (typeof value === "string") return escapeText(value);
+  if ("code" in value) return `\`${value.code}\``;
+  if ("strong" in value) return `**${escapeText(value.strong)}**`;
+  return anchor(escapeText(value.label), value.link.href);
 }
 
 function anchor(text: string, href: string): string {
