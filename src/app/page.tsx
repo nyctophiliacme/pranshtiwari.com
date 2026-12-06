@@ -38,18 +38,10 @@ export default function ResumePage() {
           className="mx-auto w-full max-w-2xl space-y-8 print:max-w-none print:space-y-3"
           aria-label="Resume Content"
         >
-          <div className="animate-fade-in" style={{ animationDelay: "0ms" }}>
-            <Header />
-          </div>
+          <Header />
 
-          {getSections(RESUME_DATA).map((key, index) => (
-            <div
-              key={key}
-              className="animate-fade-in"
-              style={{ animationDelay: `${(index + 1) * 75}ms` }}
-            >
-              {content[key]}
-            </div>
+          {getSections(RESUME_DATA).map((key) => (
+            <div key={key}>{content[key]}</div>
           ))}
         </section>
 

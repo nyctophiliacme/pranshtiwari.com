@@ -876,6 +876,62 @@ const checks = [
       if (problems.length > 0) return problems.join("; ");
     },
   ],
+  [
+    "the name and every section and entry heading use the sans font",
+    () => {
+      const headings = [...html.matchAll(/<(h[123])\b([^>]*)>/g)];
+      const plain = headings
+        .filter(([, , attrs]) => !/class="[^"]*\bfont-sans\b/.test(attrs))
+        .map(([, tag]) => tag);
+      if (headings.length === 0) return "no headings";
+      if (plain.length > 0) return `${plain.length} without font-sans: ${[...new Set(plain)].join(", ")}`;
+      if (/font-pixel|geist-pixel/i.test(html)) return "pixel font still referenced";
+    },
+  ],
+  [
+    "date ranges use an en dash in the page, the text and the markdown",
+    () => {
+      const problems = [];
+      if (/\b(?:\d{4}|[A-Z][a-z]{2} \d{4}) - (?:Present|\d{4}|[A-Z][a-z]{2} \d{4})\b/.test(decode(html.replace(/<[^>]+>/g, "")))) {
+        problems.push("page has a hyphen range");
+      }
+      for (const [name, output] of [["text", text], ["markdown", markdown]]) {
+        if (/\d{4} - (?:Present|[A-Z\d])/.test(output)) problems.push(`${name} has a hyphen range`);
+        if (!/\d{4} – (?:Present|[A-Z\d])/.test(output)) problems.push(`${name} has no en-dash range`);
+      }
+      if (problems.length > 0) return problems.join("; ");
+    },
+  ],
+  [
+    "no content starts invisible behind an entrance animation",
+    () => {
+      const css = sources
+        .filter(([file]) => file.endsWith(".css"))
+        .map(([, source]) => source)
+        .join("\n");
+      const hidden = [...css.matchAll(/@keyframes\s+([\w-]+)\s*{\s*from\s*{[^}]*opacity:\s*0[;\s]/g)];
+      const used = hidden.filter(([, name]) => new RegExp(`animation:[^;]*\\b${name}\\b`).test(css));
+      if (used.length > 0) return `keyframes ${used.map(([, name]) => name).join(", ")} start at opacity 0`;
+      if (/animate-fade-in/.test(html)) return "page uses animate-fade-in";
+    },
+  ],
+  [
+    "companies and schools without a link show their name without an anchor",
+    () => {
+      const unlinked = [
+        ...RESUME_DATA.work.map((job, index) => [job.company, job.link, articles("work")[index]]),
+        ...RESUME_DATA.education.map((school, index) => [school.school, school.link, articles("education")[index]]),
+      ].filter(([, link]) => !link);
+      if (unlinked.length === 0) return "no unlinked entry to check";
+      const wrong = unlinked
+        .filter(([name, , article]) => {
+          const heading = article?.match(/<h3\b.*?<\/h3>/s)?.[0] ?? "";
+          return /<a\b/.test(heading) || !decode(heading).includes(name);
+        })
+        .map(([name]) => name);
+      if (wrong.length > 0) return `wrong heading for ${wrong.join(", ")}`;
+    },
+  ],
 ];
 
 let failures = 0;

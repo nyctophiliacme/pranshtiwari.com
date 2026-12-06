@@ -155,7 +155,6 @@ export const RESUME_DATA: ResumeData = {
     },
     {
       company: "Toppr",
-      link: "https://www.toppr.com",
       badges: ["Node.js", "Socket.io", "Redis", "Kubernetes", "AWS Lambda"],
       roles: [
         {
@@ -285,7 +284,6 @@ export const RESUME_DATA: ResumeData = {
   education: [
     {
       school: "National Institute of Technology, Kurukshetra",
-      link: "https://nitkkr.ac.in",
       degree: "B.Tech, Information Technology",
       start: "2013",
       end: "2017",

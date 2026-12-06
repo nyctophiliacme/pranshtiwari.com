@@ -7,10 +7,10 @@ interface DateRangeProps {
 export function DateRange({ start, end, label }: DateRangeProps) {
   return (
     <div
-      className="shrink-0 text-[13px] tabular-nums text-muted-foreground print:leading-none"
+      className="shrink-0 text-[13px] tabular-nums text-muted-foreground print:text-[10px] print:leading-none"
       title={`${label}: ${start} to ${end ?? "Present"}`}
     >
-      {start} - {end ?? "Present"}
+      {start} – {end ?? "Present"}
     </div>
   );
 }

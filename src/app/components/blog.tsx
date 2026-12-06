@@ -13,7 +13,7 @@ function BlogItem({ post }: BlogItemProps) {
 
   return (
     <>
-      <h3 className="text-sm font-medium leading-snug print:leading-tight">
+      <h3 className="font-sans text-[15px] font-semibold leading-snug print:text-[12px] print:leading-tight">
         <a
           className="hover:underline"
           href={url}

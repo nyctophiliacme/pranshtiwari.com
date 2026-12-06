@@ -54,7 +54,7 @@ export type Block =
 const web = (href: string): Link => ({ href, url: displayUrl(href) });
 
 const dates = (start: string, end: string | null) =>
-  `${start} - ${end ?? "Present"}`;
+  `${start} – ${end ?? "Present"}`;
 
 const rich = (text: string): Inline[] =>
   parseInline(text).map((part) =>
@@ -72,7 +72,7 @@ const sections: Record<SectionKey, (data: ResumeData) => Block[]> = {
       return {
         kind: "entry",
         name: job.company,
-        link: web(job.link),
+        link: job.link ? web(job.link) : undefined,
         dates: dates(range.start, range.end),
         roles: job.roles.map((role) => ({
           title: `${role.title} · ${role.location}`,

@@ -28,7 +28,8 @@ export interface Role {
 
 export interface WorkEntry {
   company: string;
-  link: string;
+  /** Omit when the company's site is gone. */
+  link?: string;
   badges: string[];
   /** Newest first. */
   roles: Role[];

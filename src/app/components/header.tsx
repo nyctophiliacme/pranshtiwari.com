@@ -104,13 +104,20 @@ export function Header() {
     <header className="flex items-center justify-between gap-x-4">
       <div className="flex-1 space-y-1.5 print:space-y-1">
         <h1
-          className="font-pixel text-[28px] leading-none sm:text-[32px]"
+          className="font-sans text-[26px] font-bold leading-none tracking-tight sm:text-[30px] print:text-[24px]"
           id="resume-name"
         >
           {RESUME_DATA.name}
         </h1>
         <p className="max-w-md text-pretty text-sm text-body print:text-[12px] print:leading-tight">
-          {RESUME_DATA.about}
+          {RESUME_DATA.about.split(" · ").map((part, index, parts) => (
+            <span key={part}>
+              <span className="whitespace-nowrap">
+                {part}
+                {index < parts.length - 1 && "\u00a0·"}
+              </span>{" "}
+            </span>
+          ))}
         </p>
 
         <LocationLink

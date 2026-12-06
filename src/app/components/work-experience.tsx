@@ -14,6 +14,8 @@ interface CompanyLinkProps {
 }
 
 function CompanyLink({ company, link }: CompanyLinkProps) {
+  if (!link) return company;
+
   return (
     <a
       className="hover:underline"
@@ -36,7 +38,10 @@ function RoleTitle({ role }: RoleTitleProps) {
   return (
     <h4 className="text-sm leading-snug text-body print:text-[12px] print:leading-tight">
       {role.title}
-      <span className="text-muted-foreground"> · {role.location}</span>
+      <span className="whitespace-nowrap text-muted-foreground">
+        {" "}
+        · {role.location}
+      </span>
     </h4>
   );
 }
@@ -71,7 +76,7 @@ function WorkExperienceItem({ work }: WorkExperienceItemProps) {
     <>
       <div className="space-y-1 print:space-y-0.5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-          <h3 className="text-sm font-medium leading-snug print:leading-none">
+          <h3 className="font-sans text-[15px] font-semibold leading-snug print:text-[12px] print:leading-none">
             <CompanyLink company={company} link={link} />
           </h3>
           <DateRange

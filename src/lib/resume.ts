@@ -21,7 +21,7 @@ export interface ContactLink {
 
 export interface CurrentRole extends Role {
   company: string;
-  link: string;
+  link?: string;
 }
 
 export function getCurrentRole(work: WorkEntry[]): CurrentRole | undefined {
@@ -40,7 +40,7 @@ export function getEmploymentRange({ roles }: WorkEntry): {
 }
 
 export function getPageTitle({ name, work }: ResumeData): string {
-  return `${name} - ${getCurrentRole(work)?.title ?? "Resume"}`;
+  return `${name} – ${getCurrentRole(work)?.title ?? "Resume"}`;
 }
 
 const decodeNonAsciiEscapes = (text: string) =>

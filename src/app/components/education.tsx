@@ -15,7 +15,7 @@ function EducationItem({ education }: EducationItemProps) {
   return (
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-        <h3 className="text-sm font-medium leading-snug print:leading-none">
+        <h3 className="font-sans text-[15px] font-semibold leading-snug print:text-[12px] print:leading-none">
           {link ? (
             <a
               className="hover:underline"
@@ -33,7 +33,9 @@ function EducationItem({ education }: EducationItemProps) {
         <div className="flex items-baseline gap-x-2">
           <DateRange start={start} end={end} label="Period" />
           {note && (
-            <span className="text-[13px] text-muted-foreground">· {note}</span>
+            <span className="text-[13px] text-muted-foreground print:text-[10px]">
+              · {note}
+            </span>
           )}
         </div>
       </div>

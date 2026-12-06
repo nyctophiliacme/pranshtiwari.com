@@ -14,7 +14,7 @@ export function Section({ title, titleId, className, children }: SectionProps) {
       className={cn("flex min-h-0 flex-col gap-y-3 print:gap-y-1", className)}
     >
       <h2
-        className="text-sm lowercase leading-[1.4] text-muted-foreground print:leading-tight"
+        className="font-sans text-lg font-bold leading-snug text-foreground print:text-[13px] print:leading-tight"
         id={titleId}
       >
         {title}

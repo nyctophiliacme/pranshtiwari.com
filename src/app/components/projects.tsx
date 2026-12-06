@@ -38,7 +38,7 @@ function ProjectItem({ project }: ProjectItemProps) {
 
   return (
     <>
-      <h3 className="text-sm font-medium leading-snug print:leading-none">
+      <h3 className="font-sans text-[15px] font-semibold leading-snug print:text-[12px] print:leading-none">
         <ProjectLink title={title} link={link} />
       </h3>
       {link && (
