@@ -940,7 +940,17 @@ const checks = [
       // (spaces and dashes allowed between them) fails, so a phone number
       // can't slip into the public repo through docs, tests or comments.
       const allowed = new Set(["7482705488065794048"]);
-      const files = execFileSync("git", ["ls-files"], { encoding: "utf8" })
+      let tracked;
+      try {
+        tracked = execFileSync("git", ["ls-files"], {
+          encoding: "utf8",
+          stdio: ["ignore", "pipe", "ignore"],
+        });
+      } catch {
+        // Vercel builds may have no git history; GitHub CI runs this check.
+        return { skip: "not a git checkout" };
+      }
+      const files = tracked
         .split("\n")
         .filter(
           (file) =>
@@ -968,6 +978,10 @@ for (const [name, check] of checks) {
     problem = check();
   } catch (error) {
     problem = error.message;
+  }
+  if (problem?.skip) {
+    console.log(`skip ${name}: ${problem.skip}`);
+    continue;
   }
   if (problem) failures++;
   console.log(problem ? `FAIL ${name}: ${problem}` : `ok   ${name}`);
