@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import module from "node:module";
@@ -930,6 +931,32 @@ const checks = [
         })
         .map(([name]) => name);
       if (wrong.length > 0) return `wrong heading for ${wrong.join(", ")}`;
+    },
+  ],
+  [
+    "no tracked file holds a long digit run, such as a phone number",
+    () => {
+      // Public IDs that are allowed to appear; anything else with 8+ digits
+      // (spaces and dashes allowed between them) fails, so a phone number
+      // can't slip into the public repo through docs, tests or comments.
+      const allowed = new Set(["7482705488065794048"]);
+      const files = execFileSync("git", ["ls-files"], { encoding: "utf8" })
+        .split("\n")
+        .filter(
+          (file) =>
+            file &&
+            !/(^|\/)pnpm-lock\.yaml$|^src\/components\/icons\/|\.(png|jpe?g|ico|webp|woff2?)$/.test(
+              file
+            )
+        );
+      const found = files.flatMap((file) => {
+        const content = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
+        return [...content.matchAll(/\d(?:[ -]?\d){7,}/g)]
+          .map(([match]) => match.replace(/\D/g, ""))
+          .filter((digits) => !allowed.has(digits) && !/^(\d)\1+$/.test(digits))
+          .map((digits) => `${file}: ${digits.slice(0, 2)}…(${digits.length} digits)`);
+      });
+      if (found.length > 0) return found.join("; ");
     },
   ],
 ];

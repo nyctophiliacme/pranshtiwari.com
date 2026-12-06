@@ -146,7 +146,7 @@ export const RESUME_DATA: ResumeData = {
               text: "which shows AWS QuickSight dashboards inside the Amazon Business Analytics homepage. Ran a proof of concept to confirm it was feasible, then moved to QuickSight's public APIs and rolled it out in phases.",
             },
             {
-              lead: "Improved the Reports feature,",
+              lead: "Worked on the Reports feature,",
               text: "which shows purchase details at the order level. Fixed bulk invoice downloads, reduced the time to download CSV reports and made the team's services easier to maintain.",
             },
           ],
