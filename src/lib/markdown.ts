@@ -23,6 +23,13 @@ function markdown(part: Block): string {
       return entry(part);
     case "tags":
       return line(part.tags.join(" · "));
+    case "groups":
+      return part.groups
+        .map(
+          ({ name, items }) =>
+            `- **${escapeText(name)}:** ${escapeText(items.join(", "))}`
+        )
+        .join("\n");
   }
 }
 

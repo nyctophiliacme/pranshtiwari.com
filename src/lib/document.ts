@@ -48,7 +48,8 @@ export type Block =
   | { kind: "heading"; text: string }
   | { kind: "paragraph"; inlines: Inline[] }
   | ({ kind: "entry" } & Entry)
-  | { kind: "tags"; tags: string[] };
+  | { kind: "tags"; tags: string[] }
+  | { kind: "groups"; groups: { name: string; items: string[] }[] };
 
 const web = (href: string): Link => ({ href, url: displayUrl(href) });
 
@@ -82,15 +83,31 @@ const sections: Record<SectionKey, (data: ResumeData) => Block[]> = {
         tags: job.badges,
       };
     }),
+  blog: ({ blog }) =>
+    blog.map((post) => ({
+      kind: "entry",
+      name: post.title,
+      link: web(post.url),
+      roles: [{ title: `${post.publisher} · ${post.date}`, highlights: [] }],
+      tags: [],
+    })),
   education: ({ education }) =>
     education.map((school) => ({
       kind: "entry",
       name: school.school,
-      dates: dates(school.start, school.end),
-      roles: [{ title: school.degree, highlights: [] }],
+      link: school.link ? web(school.link) : undefined,
+      dates: [dates(school.start, school.end), school.note]
+        .filter(Boolean)
+        .join(" · "),
+      roles: [
+        {
+          title: school.degree,
+          highlights: school.highlights.map(highlight),
+        },
+      ],
       tags: [],
     })),
-  skills: ({ skills }) => [{ kind: "tags", tags: skills }],
+  skills: ({ skills }) => [{ kind: "groups", groups: skills }],
   projects: ({ projects }) =>
     projects.map((project) => ({
       kind: "entry",

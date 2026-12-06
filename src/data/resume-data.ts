@@ -36,8 +36,16 @@ export const RESUME_DATA: ResumeData = {
     {
       school: "Wrocław University of Technology",
       degree: "Bachelor's Degree in Control systems engineering and Robotics",
+      link: "https://pwr.edu.pl",
       start: "2007",
       end: "2010",
+      note: "Fixture note",
+      highlights: [
+        {
+          lead: "Fixture lead.",
+          text: "Fixture bullet with a [fixture link](https://pwr.edu.pl/en).",
+        },
+      ],
     },
   ],
   work: [
@@ -191,17 +199,26 @@ export const RESUME_DATA: ResumeData = {
     },
   ],
   skills: [
-    "React/Next.js",
-    "TypeScript",
-    "Node.js",
-    "AI/LLMs",
-    "Tailwind CSS",
-    "Design Systems",
-    "WebRTC",
-    "WebSockets",
-    "GraphQL",
-    "System Architecture",
-    "Remote Team Leadership",
+    {
+      name: "Frontend",
+      items: ["React/Next.js", "TypeScript", "Tailwind CSS"],
+    },
+    { name: "Backend", items: ["Node.js", "GraphQL", "WebSockets"] },
+  ],
+  blog: [
+    {
+      title: "Sunsetting PHP at Miro: With AI as a Force Multiplier",
+      url: "https://miro.com/articles/engineering/sunsetting-php-at-miro/",
+      publisher: "Miro Engineering Blog",
+      date: "Nov 2026",
+    },
+    {
+      title:
+        "Simulate Before You Delete: A Careful Cleanup of 65 Million Dormant Records",
+      url: "https://miro.com/articles/engineering/simulate-before-you-delete/",
+      publisher: "Miro Engineering Blog",
+      date: "Nov 2026",
+    },
   ],
   projects: [
     {
@@ -228,8 +245,9 @@ export const RESUME_DATA: ResumeData = {
 
 export const SECTION_TITLES = {
   summary: "About",
-  work: "Work Experience",
-  education: "Education",
+  work: "Experience",
+  blog: "Writing",
   skills: "Skills",
-  projects: "Side projects",
+  education: "Education",
+  projects: "Projects",
 } satisfies Partial<Record<keyof ResumeData, string>>;

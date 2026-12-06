@@ -1,4 +1,6 @@
 import { DateRange } from "@/components/ui/date-range";
+import { ExternalArrow } from "@/components/ui/external-arrow";
+import { HighlightList } from "@/components/ui/highlight-list";
 import { Section } from "@/components/ui/section";
 import { SECTION_TITLES } from "@/data/resume-data";
 import type { EducationEntry } from "@/lib/types";
@@ -8,18 +10,38 @@ interface EducationItemProps {
 }
 
 function EducationItem({ education }: EducationItemProps) {
-  const { school, start, end, degree } = education;
+  const { school, link, start, end, note, degree, highlights } = education;
 
   return (
     <>
-      <div className="flex items-baseline justify-between gap-x-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2">
         <h3 className="text-sm font-medium leading-snug print:leading-none">
-          {school}
+          {link ? (
+            <a
+              className="hover:underline"
+              href={link}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {school}
+              <ExternalArrow />
+            </a>
+          ) : (
+            school
+          )}
         </h3>
-        <DateRange start={start} end={end} label="Period" />
+        <div className="flex items-baseline gap-x-2">
+          <DateRange start={start} end={end} label="Period" />
+          {note && (
+            <span className="text-[13px] text-muted-foreground">· {note}</span>
+          )}
+        </div>
       </div>
-      <div className="mt-1.5 text-sm text-body print:mt-1 print:text-[12px] print:leading-tight">
+      <div className="mt-1 text-sm text-body print:mt-0.5 print:text-[12px] print:leading-tight">
         {degree}
+      </div>
+      <div className="text-pretty text-xs leading-relaxed text-body print:text-[10px] print:leading-tight">
+        <HighlightList highlights={highlights} />
       </div>
     </>
   );

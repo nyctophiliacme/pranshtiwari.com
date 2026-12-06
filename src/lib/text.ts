@@ -41,6 +41,8 @@ function layout(part: Block): Line[] {
       return entry(part);
     case "tags":
       return wrap(tags(part.tags, "plain"), MEASURE);
+    case "groups":
+      return groups(part.groups);
   }
 }
 
@@ -101,6 +103,16 @@ function rows(items: Row[]): Line[] {
       ...line,
     ]);
   });
+}
+
+function groups(items: { name: string; items: string[] }[]): Line[] {
+  return items.flatMap(({ name, items: values }) => [
+    ...wrap([run(name, "bold")], MEASURE),
+    ...wrap([run(values.join(", "))], MEASURE - 2).map((line) => [
+      pad(2),
+      ...line,
+    ]),
+  ]);
 }
 
 function tags(items: string[], style: Style): Run[] {

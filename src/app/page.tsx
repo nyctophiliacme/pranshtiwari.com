@@ -3,6 +3,7 @@ import { CommandMenu } from "@/components/command-menu";
 import { RESUME_DATA } from "@/data/resume-data";
 import { getContactLinks, getSections, type SectionKey } from "@/lib/resume";
 import { generateResumeStructuredData } from "@/lib/structured-data";
+import { Blog } from "./components/blog";
 import { Education } from "./components/education";
 import { Header } from "./components/header";
 import { Projects } from "./components/projects";
@@ -18,6 +19,7 @@ export default function ResumePage() {
   const content: Record<SectionKey, React.ReactNode> = {
     summary: <Summary summary={RESUME_DATA.summary} />,
     work: <WorkExperience work={RESUME_DATA.work} />,
+    blog: <Blog posts={RESUME_DATA.blog} />,
     education: <Education education={RESUME_DATA.education} />,
     skills: <Skills skills={RESUME_DATA.skills} />,
     projects: <Projects projects={RESUME_DATA.projects} />,

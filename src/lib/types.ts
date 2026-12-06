@@ -36,9 +36,26 @@ export interface WorkEntry {
 
 export interface EducationEntry {
   school: string;
+  link?: string;
   degree: string;
   start: string;
   end: string | null;
+  /** Shown after the dates, e.g. "CGPA 8.42". */
+  note?: string;
+  highlights: Highlight[];
+}
+
+export interface BlogPost {
+  title: string;
+  url: string;
+  publisher: string;
+  /** Display date, e.g. "Nov 2026". */
+  date: string;
+}
+
+export interface SkillGroup {
+  name: string;
+  items: string[];
 }
 
 export interface Project {
@@ -64,6 +81,7 @@ export interface ResumeData {
   };
   education: EducationEntry[];
   work: WorkEntry[];
-  skills: string[];
+  skills: SkillGroup[];
   projects: Project[];
+  blog: BlogPost[];
 }

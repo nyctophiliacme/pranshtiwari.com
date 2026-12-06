@@ -41,7 +41,7 @@ export function generateResumeStructuredData() {
         "@type": "EducationalOrganization",
         name: school,
       })),
-      knowsAbout: skills,
+      knowsAbout: skills.flatMap(({ items }) => items),
     },
   };
 }

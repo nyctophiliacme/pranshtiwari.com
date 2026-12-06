@@ -148,6 +148,7 @@ const entryName = {
   work: ({ company }) => company,
   education: ({ school }) => school,
   projects: ({ title }) => title,
+  blog: ({ title }) => title,
 };
 const entryNames = Object.keys(SECTION_TITLES)
   .filter((key) => key in entryName)
@@ -159,6 +160,8 @@ const dataLinks = [
   ...RESUME_DATA.contact.social.map(({ url }) => url),
   ...RESUME_DATA.work.map(({ link }) => link),
   ...RESUME_DATA.projects.map(({ link }) => link),
+  ...(RESUME_DATA.blog ?? []).map(({ url }) => url),
+  ...(RESUME_DATA.education ?? []).map(({ link }) => link),
   ...(hasRoles ? inlineLinks().map(({ url }) => url) : []),
 ].filter(Boolean);
 
@@ -295,13 +298,18 @@ const checks = [
       }
     },
   ],
-  [
-    "every project link prints a URL outside the heading that leads to it",
+  ...[
+    ["projects", ({ title }) => title, ({ link }) => link],
+    ["blog", ({ title }) => title, ({ url }) => url],
+  ].map(([key, nameOf, linkOf]) => [
+    `every ${key} link prints a URL outside the heading that leads to it`,
     () => {
       const missing = [];
       const problems = [];
-      for (const [index, article] of articles("projects").entries()) {
-        const { title, link } = RESUME_DATA.projects[index];
+      for (const [index, article] of articles(key).entries()) {
+        const item = RESUME_DATA[key][index];
+        const title = nameOf(item);
+        const link = linkOf(item);
         if (!link) continue;
         const heading = article.match(/<h3\b.*?<\/h3>/s)?.[0] ?? "";
         const texts = [
@@ -321,7 +329,7 @@ const checks = [
       if (missing.length > 0) problems.unshift(`missing ${missing.join(", ")}`);
       if (problems.length > 0) return problems.join("; ");
     },
-  ],
+  ]),
   [
     "the print contact row has every contact link",
     () => {
@@ -399,7 +407,6 @@ const checks = [
     "tag separators keep the dot on the tag's line",
     () => {
       const tagLists = {
-        "List of skills": [RESUME_DATA.skills],
         "Technologies used": [
           ...RESUME_DATA.work.map(({ badges }) => badges),
           ...RESUME_DATA.projects.map(({ techStack }) => techStack),
@@ -706,6 +713,46 @@ const checks = [
           : `${company} shows ${found} roles, expected ${roles.length}`;
       });
       if (wrong.length > 0) return wrong.join("; ");
+    },
+  ],
+  [
+    "the Writing section lists every post with its publisher and date",
+    () => {
+      const problems = articles("blog").flatMap((article, index) => {
+        const { title, publisher, date } = RESUME_DATA.blog[index];
+        const shown = decode(article.replace(/<[^>]+>/g, " ")).replace(
+          /\s+/g,
+          " "
+        );
+        return [title, publisher, date]
+          .filter((value) => !shown.includes(value))
+          .map((value) => `"${title}" lacks ${value}`);
+      });
+      if (problems.length > 0) return problems.join("; ");
+    },
+  ],
+  [
+    "skills list every group with its items in the page, the text and the markdown",
+    () => {
+      const section = sections.get(SECTION_TITLES.skills) ?? "";
+      const page = decode(section.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ");
+      const words = text.replace(/\s+/g, " ");
+      const plainMarkdown = unescape(markdown);
+      const problems = RESUME_DATA.skills.flatMap(({ name, items }) => {
+        const list = items.join(", ");
+        return [
+          ...(/<dl\b/.test(section) && page.includes(name) && page.includes(list)
+            ? []
+            : [`page lacks ${name}: ${list}`]),
+          ...(plainMarkdown.includes(`- **${name}:** ${list}`)
+            ? []
+            : [`markdown lacks ${name}`]),
+          ...(words.includes(name) && words.includes(list)
+            ? []
+            : [`text lacks ${name}`]),
+        ];
+      });
+      if (problems.length > 0) return problems.join("; ");
     },
   ],
 ];
