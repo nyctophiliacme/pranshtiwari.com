@@ -3,7 +3,7 @@ import { domainToUnicode } from "node:url";
 import { SECTION_TITLES } from "@/data/resume-data";
 import type { ResumeData, Role, SocialIcon, WorkEntry } from "@/lib/types";
 
-export type ContactIcon = SocialIcon | "globe" | "mail" | "phone";
+export type ContactIcon = SocialIcon | "globe" | "mail";
 
 export type SectionKey = keyof typeof SECTION_TITLES;
 
@@ -78,14 +78,6 @@ export function getContactLinks({
       href: `mailto:${contact.email}`,
       text: contact.email,
       icon: "mail",
-    });
-  }
-  if (contact.tel) {
-    links.push({
-      label: "Phone",
-      href: `tel:${contact.tel}`,
-      text: contact.tel,
-      icon: "phone",
     });
   }
   for (const social of contact.social) {

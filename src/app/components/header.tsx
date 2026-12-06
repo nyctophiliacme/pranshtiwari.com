@@ -1,9 +1,9 @@
-import { GlobeIcon, MailIcon, MapPinIcon, PhoneIcon } from "lucide-react";
+import { GlobeIcon, MailIcon, MapPinIcon } from "lucide-react";
 import Image from "next/image";
 import type React from "react";
 import { GitHubIcon } from "@/components/icons/github-icon";
 import { LinkedInIcon } from "@/components/icons/linkedin-icon";
-import { XIcon } from "@/components/icons/x-icon";
+import { StackOverflowIcon } from "@/components/icons/stackoverflow-icon";
 import { RESUME_DATA } from "@/data/resume-data";
 import {
   type ContactIcon,
@@ -17,10 +17,9 @@ const ICON_MAP: Record<
 > = {
   github: GitHubIcon,
   linkedin: LinkedInIcon,
-  x: XIcon,
+  stackoverflow: StackOverflowIcon,
   globe: GlobeIcon,
   mail: MailIcon,
-  phone: PhoneIcon,
 };
 
 interface LocationLinkProps {

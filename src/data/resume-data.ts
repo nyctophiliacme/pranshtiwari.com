@@ -1,246 +1,311 @@
 import type { ResumeData } from "@/lib/types";
 import avatar from "./avatar.jpg";
 
+const BLOG = {
+  sunsettingPhp:
+    "https://miro.com/articles/engineering/sunsetting-php-at-miro/",
+  simulateBeforeDelete:
+    "https://miro.com/articles/engineering/simulate-before-you-delete/",
+};
+
 export const RESUME_DATA: ResumeData = {
-  name: "Bartosz Jarocki",
-  location: "Wrocław, Poland, CET",
-  locationLink: "https://www.google.com/maps/place/Wrocław",
-  about: "Full Stack Engineer building products from the ground up.",
+  name: "Pransh Tiwari",
+  location: "Berlin, Germany",
+  locationLink: "https://www.google.com/maps/place/Berlin",
+  about:
+    "Senior Software Engineer · Distributed Systems · Platform · AI-Native Engineering",
   summary:
-    "Full Stack Engineer with 15+ years of experience and 10+ years working remotely. Building high-performance web applications, leading distributed teams, and creating open source tools used by thousands of developers.",
+    "I'm a senior software engineer with 9+ years of experience building distributed systems, platform and identity services at Miro and Amazon. I lead cross-team initiatives end to end, from retiring legacy stacks to re-architecting core services. I'm known for turning risky migrations into quiet, incident-free launches. When production breaks, I'm quick to the root cause, steady under pressure and focused on cutting mean time to recovery. I use AI as an everyday force multiplier and share my work through engineering blogs and talks. I believe in working transparently, so I keep an open, daily log of everything I work on.",
   avatar,
-  siteUrl: "https://cv.jarocki.me",
-  personalWebsiteUrl: "https://jarocki.me",
+  siteUrl: "https://pranshtiwari.com",
   contact: {
-    email: "bartosz.jarocki@hey.com",
-    tel: "",
+    email: "pransh.mail@gmail.com",
     social: [
       {
-        name: "GitHub",
-        url: "https://github.com/BartoszJarocki",
-        icon: "github",
-      },
-      {
         name: "LinkedIn",
-        url: "https://www.linkedin.com/in/bjarocki/",
+        url: "https://www.linkedin.com/in/pransh-tiwari/",
         icon: "linkedin",
       },
       {
-        name: "X",
-        url: "https://x.com/BartoszJarocki",
-        icon: "x",
+        name: "GitHub",
+        url: "https://github.com/nyctophiliacme",
+        icon: "github",
+      },
+      {
+        name: "Stack Overflow",
+        url: "https://stackoverflow.com/users/7145177/pransh-tiwari",
+        icon: "stackoverflow",
       },
     ],
   },
-  education: [
-    {
-      school: "Wrocław University of Technology",
-      degree: "Bachelor's Degree in Control systems engineering and Robotics",
-      link: "https://pwr.edu.pl",
-      start: "2007",
-      end: "2010",
-      note: "Fixture note",
-      highlights: [
-        {
-          lead: "Fixture lead.",
-          text: "Fixture bullet with a [fixture link](https://pwr.edu.pl/en).",
-        },
-      ],
-    },
-  ],
   work: [
     {
-      company: "Motion",
-      link: "https://motionapp.com/",
-      badges: ["Remote", "AI", "React", "Next.js", "TypeScript", "AdonisJS"],
+      company: "Miro",
+      link: "https://miro.com",
+      badges: ["Java", "Kotlin", "gRPC", "AWS", "DynamoDB", "Kubernetes"],
       roles: [
         {
           title: "Senior Software Engineer",
-          location: "Remote",
-          start: "2025",
+          location: "Berlin, Germany",
+          start: "Aug 2023",
           end: null,
           description:
-            "Building an internal AI agents platform that enables marketing teams to create and manage AI-powered workflows.",
-          highlights: [],
+            "Authentication team: login, sign-up, SSO, MFA and the user identity every service relies on.",
+          highlights: [
+            {
+              lead: "Retired PHP at Miro.",
+              text: `Migrated 50+ endpoints, handling about a million requests a month, out of a legacy PHP service into their right homes across the platform. With no PHP expertise in-house, this significantly cut on-call load and operational risk. Because that service only ran in Europe, it also made Miro Help Center, Community and several other features available to customers in every region ([blog](${BLOG.sunsettingPhp})).`,
+            },
+            {
+              lead: "Unlocked critical features on embedded Miro boards.",
+              text: "Boards embedded in other apps couldn't use most of the product's features, because those services had no way to verify a viewer's access. Extended the passport, the signed digital ID that every service trusts on every request, to carry that access. Any feature can now support embedded boards with no extra work, starting with Talktrack.",
+            },
+            {
+              lead: "Launched Miro in Japan.",
+              text: "Brought the authentication team's dozen-plus services live in the new Japan region, so Japanese customers' data stays in Japan. Drove teams across the company to get their own services running there, then turned the lessons into a playbook that speeds up every future region launch.",
+            },
+            {
+              lead: "Making Miro organization-scoped.",
+              text: "Driving one of the company's largest cross-team efforts: re-architecting 3,000+ API endpoints so every request is scoped to its organization. At this scale, manual migration wasn't an option, so we built AI skills that migrate endpoints in bulk. This lays the groundwork for stronger isolation between organizations, which in turn unlocks the next generation of enterprise sign-in.",
+            },
+            {
+              lead: "Operational excellence.",
+              text: `Cleaned up 65 million+ dormant records from our user data store ([blog](${BLOG.simulateBeforeDelete})) and also made it reliable under heavy traffic by redesigning how our DAX cluster is set up. Proposed and cut cloud costs by $50K a year, largely by moving non-production environments to smaller instances. Recognized as an outstanding engineer for rapidly resolving a major company-wide outage.`,
+            },
+            {
+              lead: "Beyond the code.",
+              text: "Proposed, planned and moderated a [panel at Miro Women & Allies](https://www.linkedin.com/feed/update/urn:li:activity:7482705488065794048/), at WeAreDevelopers World Congress 2026, with leaders from Superhuman and HelloFresh. Also a regular presenter at engineering demos and a technical interviewer for backend roles.",
+            },
+          ],
         },
       ],
     },
     {
-      company: "Film.io",
-      link: "https://film.io",
-      badges: ["Remote", "React", "Next.js", "TypeScript", "Node.js"],
+      company: "Amazon, AWS",
+      link: "https://www.amazon.com",
+      badges: ["Java", "Scala", "Spark", "AWS", "React"],
       roles: [
         {
-          title: "Software Architect",
-          location: "Remote",
-          start: "2024",
-          end: "2025",
+          title: "Software Development Engineer II",
+          location: "Berlin, Germany",
+          start: "Nov 2021",
+          end: "Jun 2023",
           description:
-            "Led technical architecture of a blockchain-based film funding platform.",
+            "AWS Billing and Metering: computes and processes out-of-cycle bills for AWS services such as EC2, Route 53, Premium Support and Marketplace.",
           highlights: [
             {
-              text: "Architected migration from CRA to Next.js for improved performance, SEO, and DX",
+              lead: "Scaled a core AWS Billing service 90x.",
+              text: "Rebuilt how EC2 Savings Plans offers are processed, from 20K to 1.8M a day, coordinating changes across several AWS Billing teams.",
             },
             {
-              text: "Established release process enabling faster deployments and reliable rollbacks",
+              lead: "Made a tier-1 AWS Billing service dynamically configurable.",
+              text: "Designed and built its AWS AppConfig integration, so allowlists, rate limits and feature releases can be changed in real time with no code push.",
             },
             {
-              text: "Implemented system-wide monitoring and security improvements",
+              lead: "Modernized tier-1 services in AWS's isolated US government regions.",
+              text: "Migrated them to Amazon Linux 2, reviving and redeploying legacy code packages that had gone untouched for nine years.",
             },
           ],
         },
-      ],
-    },
-    {
-      company: "Parabol",
-      link: "https://parabol.co",
-      badges: [
-        "Remote",
-        "React",
-        "TypeScript",
-        "Node.js",
-        "GraphQL",
-        "Tailwind CSS",
-      ],
-      roles: [
         {
-          title: "Senior Full Stack Developer",
-          location: "Remote",
-          start: "2021",
-          end: "2024",
+          title: "Software Development Engineer II",
+          location: "Hyderabad, India",
+          start: "Jul 2020",
+          end: "Oct 2021",
           description:
-            "Led a product squad building an enterprise agile meeting platform.",
+            "Amazon Business Analytics: analytics features for Business Prime customers.",
           highlights: [
             {
-              text: "Built design system with Tailwind CSS, improving development speed and time to market",
+              lead: "Built Amazon Business Insights.",
+              text: "It's an analytics product that helps business customers cut costs, diversify suppliers and stay compliant. Owned everything from the Spark (Scala) pipelines on AWS Glue that analyze order history to the service integrations and React UI that deliver the recommendations.",
             },
             {
-              text: "Implemented engineering practices: PR automation, code review guidelines, and workflows",
+              lead: "Grew Spend Visibility adoption by 110%",
+              text: "by redesigning the Amazon Business Analytics homepage in React and Redux.",
             },
             {
-              text: "Open source contributions to Relay DevTools and React i18n tooling",
-            },
-          ],
-        },
-      ],
-    },
-    {
-      company: "Clevertech",
-      link: "https://clevertech.biz",
-      badges: ["Remote", "React", "TypeScript", "Node.js", "Android", "Kotlin"],
-      roles: [
-        {
-          title: "Full Stack Developer",
-          location: "Remote",
-          start: "2018",
-          end: "2021",
-          description: "Led distributed teams across multiple client projects.",
-          highlights: [
-            {
-              lead: "Evercast.",
-              text: "Led the frontend team building a [real-time platform](https://evercast.us) supporting 30+ users per room with HD streaming and collaboration tools.",
-            },
-            {
-              text: "Led development teams across multiple successful client projects",
+              lead: "Streamlined Spend Visibility onboarding for Business Prime customers.",
+              text: "Validated datasets across the S3 buckets of 100,000+ AWS accounts and rebuilt the onboarding flow.",
             },
           ],
         },
         {
-          title: "Lead Android Developer",
-          location: "Remote",
-          start: "2015",
-          end: "2018",
-          highlights: [
-            {
-              text: "Developed offline-first Android app for DKMS, improving donor registration process",
-            },
-          ],
-        },
-      ],
-    },
-    {
-      company: "Jojo Mobile",
-      link: "https://bsgroup.eu/",
-      badges: ["On Site", "Android", "Java", "Kotlin"],
-      roles: [
-        {
-          title: "Android Developer → Lead Android Developer",
-          location: "Remote",
-          start: "2012",
-          end: "2015",
+          title: "Software Development Engineer I",
+          location: "Hyderabad, India",
+          start: "Mar 2019",
+          end: "Jun 2020",
           description:
-            "First Android developer, grew and led a team of 15+ engineers. Established mobile engineering culture and delivery processes.",
+            "Amazon Business Analytics: reporting and analytics features for business customers.",
           highlights: [
             {
-              text: "Developed apps for major Polish companies including LOT, Polskie Radio, and Agora",
+              lead: "Launched Business Prime in France, Italy, Spain and Canada,",
+              text: "which grew new business customers by 22%. Also launched a Spend Visibility dashboard that helps customers track their buying patterns and spending goals, and gave Business Prime users unlimited AWS QuickSight Reader licenses.",
             },
             {
-              text: "Built and mentored high-performing mobile development team",
+              lead: "Designed and built the Embedded Dashboard feature,",
+              text: "which shows AWS QuickSight dashboards inside the Amazon Business Analytics homepage. Ran a proof of concept to confirm it was feasible, then moved to QuickSight's public APIs and rolled it out in phases.",
+            },
+            {
+              lead: "Improved the Reports feature,",
+              text: "which shows purchase details at the order level. Fixed bulk invoice downloads, reduced the time to download CSV reports and made the team's services easier to maintain.",
             },
           ],
         },
       ],
     },
     {
-      company: "Nokia Siemens Networks",
-      link: "https://www.nokia.com",
-      badges: ["On Site", "C/C++", "LTE", "Agile"],
+      company: "Toppr",
+      link: "https://www.toppr.com",
+      badges: ["Node.js", "Socket.io", "Redis", "Kubernetes", "AWS Lambda"],
       roles: [
         {
-          title: "C/C++ Developer",
-          location: "Remote",
-          start: "2010",
-          end: "2012",
+          title: "Backend Engineer",
+          location: "Hyderabad, India",
+          start: "Jul 2018",
+          end: "Mar 2019",
           description:
-            "Developed software for LTE base stations at enterprise scale. Built strong foundations in software architecture, testing practices, and cross-team collaboration.",
-          highlights: [],
+            "Backend of Toppr, an EdTech startup offering learning courses and tutoring to students.",
+          highlights: [
+            {
+              lead: "Built Live Challenges.",
+              text: "A real-time quiz feature for an EdTech platform (Node.js, Socket.io, Redis, Kubernetes) that raised average daily time spent on the platform from 110 to 140 minutes.",
+            },
+            {
+              lead: "Moved the OTP flow into its own service",
+              text: "using AWS SQS and Lambda, which eliminated sign-up drop-offs caused by downtime in the main service.",
+            },
+            {
+              lead: "Cut average API response time by 50%.",
+              text: "Used New Relic and Sentry data to speed up feature APIs, load-tested them with Locust and revamped the bookmark feature to reduce server memory and CPU use.",
+            },
+            {
+              lead: "Designed and built a generic system",
+              text: "for storing user feedback and ratings for features across the product.",
+            },
+          ],
         },
       ],
     },
-  ],
-  skills: [
     {
-      name: "Frontend",
-      items: ["React/Next.js", "TypeScript", "Tailwind CSS"],
+      company: "Oracle",
+      link: "https://www.oracle.com",
+      badges: ["Java", "Oracle ADF", "Oracle JET", "Oracle Database"],
+      roles: [
+        {
+          title: "Applications Engineer",
+          location: "Hyderabad, India",
+          start: "Jul 2017",
+          end: "Jul 2018",
+          description:
+            "Supply Chain Management Financial Orchestration team: Java, Oracle ADF and Oracle Database.",
+          highlights: [
+            {
+              lead: "Built supply chain financial orchestration features for Oracle Cloud,",
+              text: "including UI features with Oracle JET, a JavaScript toolkit that includes RequireJS, Knockout.js and visualization components.",
+            },
+            {
+              lead: "Built an internal bot",
+              text: "that automated the team's version-control workflows in ADE, Oracle's internal version control system.",
+            },
+          ],
+        },
+      ],
     },
-    { name: "Backend", items: ["Node.js", "GraphQL", "WebSockets"] },
   ],
   blog: [
     {
       title: "Sunsetting PHP at Miro: With AI as a Force Multiplier",
-      url: "https://miro.com/articles/engineering/sunsetting-php-at-miro/",
+      url: BLOG.sunsettingPhp,
       publisher: "Miro Engineering Blog",
       date: "Nov 2026",
     },
     {
       title:
         "Simulate Before You Delete: A Careful Cleanup of 65 Million Dormant Records",
-      url: "https://miro.com/articles/engineering/simulate-before-you-delete/",
+      url: BLOG.simulateBeforeDelete,
       publisher: "Miro Engineering Blog",
       date: "Nov 2026",
     },
   ],
-  projects: [
+  skills: [
+    { name: "Languages", items: ["Java", "Kotlin", "Python", "Scala", "C++"] },
     {
-      title: "Monito",
-      techStack: ["TypeScript", "Next.js", "AI", "Browser Extension"],
-      description: "Autonomous QA AI agent for web applications",
-      link: "https://monito.dev/",
+      name: "Backend",
+      items: [
+        "Spring",
+        "gRPC and REST, across microservices and a large-scale monolith",
+      ],
     },
     {
-      title: "43frames",
-      techStack: ["TypeScript", "Next.js", "AI"],
-      description: "AI-powered image and video generation studio",
-      link: "https://43frames.com/",
+      name: "Databases",
+      items: ["DynamoDB", "DAX", "PostgreSQL", "Redis", "Neo4j"],
     },
     {
-      title: "Minimalist CV",
-      techStack: ["TypeScript", "Next.js", "Tailwind CSS"],
-      description:
-        "Open source, print-friendly CV template. 9,600+ stars on GitHub",
-      link: "https://github.com/BartoszJarocki/cv",
+      name: "Cloud & infrastructure",
+      items: [
+        "AWS",
+        "Kubernetes",
+        "Terraform",
+        "Grafana",
+        "Kibana",
+        "Coralogix",
+        "Snowflake",
+      ],
+    },
+    {
+      name: "Identity & security",
+      items: [
+        "Authentication and authorization",
+        "SSO (SAML, OAuth)",
+        "multi-region data residency",
+      ],
+    },
+    { name: "Frontend", items: ["TypeScript", "React", "Next.js"] },
+    {
+      name: "AI-assisted engineering",
+      items: [
+        "Claude Code",
+        "Cursor",
+        "Codex",
+        "MCP workflows for development and on-call triage",
+      ],
+    },
+    {
+      name: "Leadership & delivery",
+      items: [
+        "Leading cross-team projects",
+        "incident response & post-mortems",
+        "design docs & RFCs",
+        "mentoring",
+        "technical interviewing",
+      ],
+    },
+    { name: "Spoken languages", items: ["English", "Hindi", "German (B1)"] },
+  ],
+  education: [
+    {
+      school: "National Institute of Technology, Kurukshetra",
+      link: "https://nitkkr.ac.in",
+      degree: "B.Tech, Information Technology",
+      start: "2013",
+      end: "2017",
+      note: "CGPA 8.42",
+      highlights: [
+        {
+          text: "Actively pursued competitive programming throughout university on [CodeChef](https://www.codechef.com/users/nyctophiliac), [Codeforces](https://codeforces.com/profile/pransh) and [SPOJ](https://www.spoj.com/users/nyctophiliac/), securing top 50 ranks in several contests. Later set contest problems for DoSelect and [mentored students](https://www.scaler.com/academy/mentor/profile/nyctophiliac/) on problem solving and coding interviews at Scaler Academy.",
+        },
+        {
+          lead: "ACM ICPC Amritapuri Regionals, 2016:",
+          text: "ranked 161 in the onsite round.",
+        },
+        {
+          lead: "Microsoft Build the Shield, 2016:",
+          text: "All India Rank 70 in a national network-security competition.",
+        },
+      ],
     },
   ],
+  projects: [],
 };
 
 export const SECTION_TITLES = {

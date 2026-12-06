@@ -14,7 +14,7 @@ import { WorkExperience } from "./components/work-experience";
 export default function ResumePage() {
   const structuredData = generateResumeStructuredData();
   const commandMenuLinks = getContactLinks(RESUME_DATA).filter(
-    ({ icon }) => icon !== "mail" && icon !== "phone"
+    ({ icon }) => icon !== "mail"
   );
   const content: Record<SectionKey, React.ReactNode> = {
     summary: <Summary summary={RESUME_DATA.summary} />,

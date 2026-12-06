@@ -1,6 +1,6 @@
 import type { StaticImageData } from "next/image";
 
-export type SocialIcon = "github" | "linkedin" | "x";
+export type SocialIcon = "github" | "linkedin" | "stackoverflow";
 
 export interface SocialLink {
   name: string;
@@ -76,7 +76,6 @@ export interface ResumeData {
   personalWebsiteUrl?: string;
   contact: {
     email: string;
-    tel: string;
     social: SocialLink[];
   };
   education: EducationEntry[];

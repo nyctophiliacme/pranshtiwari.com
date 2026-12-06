@@ -17,8 +17,6 @@ const geistPixelSquare = localFont({
   adjustFontFallback: false,
 });
 
-const xProfile = RESUME_DATA.contact.social.find(({ icon }) => icon === "x");
-
 export const metadata: Metadata = {
   metadataBase: new URL(RESUME_DATA.siteUrl),
   title: getPageTitle(RESUME_DATA),
@@ -50,7 +48,6 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    creator: xProfile && `@${new URL(xProfile.url).pathname.split("/")[1]}`,
   },
   alternates: {
     canonical: "/",

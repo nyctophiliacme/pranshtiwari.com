@@ -755,6 +755,68 @@ const checks = [
       if (problems.length > 0) return problems.join("; ");
     },
   ],
+  [
+    "no phone number in any output",
+    () => {
+      const outputs = {
+        page: html,
+        text,
+        markdown,
+        llms,
+        "robots.txt": read("robots.txt.body"),
+        "sitemap.xml": read("sitemap.xml.body"),
+      };
+      // tel: links and "+<country code> …" numbers.
+      const phone = /tel:|\+\d[\d ()-]{7,}\d/;
+      const found = Object.entries(outputs)
+        .map(([name, output]) => [
+          name,
+          output
+            .replace(/<(script|style)\b.*?<\/\1>/gs, "")
+            .replace(/<[^>]+>/g, " ")
+            .match(phone)?.[0],
+        ])
+        .filter(([, match]) => match)
+        .map(([name, match]) => `${name}: ${match}`);
+      const jsonLd = jsonLdScripts.join("\n");
+      if (/"telephone"/.test(jsonLd)) found.push("JSON-LD: telephone");
+      if (RESUME_DATA.contact.tel !== undefined) found.push("data: contact.tel");
+      if (found.length > 0) return found.join("; ");
+    },
+  ],
+  [
+    "no template leftovers in the source or the outputs",
+    () => {
+      const leftover = /jarocki|bartosz|wroc[lł]aw|clevertech|motionapp|film\.io|parabol|evercast|fixture/i;
+      const found = [
+        ...sources.map(([file, source]) => [`src/${file}`, source]),
+        ["page", html],
+        ["text", text],
+        ["markdown", markdown],
+      ]
+        .map(([name, content]) => [name, content.match(leftover)?.[0]])
+        .filter(([, match]) => match)
+        .map(([name, match]) => `${name}: ${match}`);
+      if (found.length > 0) return found.join("; ");
+    },
+  ],
+  [
+    "the avatar carries no EXIF, XMP or IPTC metadata",
+    () => {
+      const bytes = readFileSync(
+        new URL("../src/data/avatar.jpg", import.meta.url)
+      );
+      const found = [];
+      for (let i = 2; i + 4 <= bytes.length && bytes[i] === 0xff; ) {
+        const marker = bytes[i + 1];
+        if (marker === 0xda) break;
+        if (marker === 0xe1) found.push("APP1 (EXIF/XMP)");
+        if (marker === 0xed) found.push("APP13 (IPTC)");
+        i += 2 + bytes.readUInt16BE(i + 2);
+      }
+      if (found.length > 0) return `found ${found.join(", ")}`;
+    },
+  ],
 ];
 
 let failures = 0;
