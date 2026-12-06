@@ -55,6 +55,11 @@ export default async function Image() {
     readGeist("Geist-Bold.ttf"),
   ]);
   const currentRole = getCurrentRole(RESUME_DATA.work);
+  // The role line already names the title, so the tagline drops it.
+  const tagline = RESUME_DATA.about
+    .split(" · ")
+    .filter((part) => part !== currentRole?.title)
+    .join(" · ");
 
   return new ImageResponse(
     <div
@@ -105,19 +110,19 @@ export default async function Image() {
               marginTop: "0.5rem",
             }}
           >
-            {currentRole.title}
+            {`${currentRole.title} at ${currentRole.company}`}
           </div>
         )}
         <div
           style={{
             fontSize: "1.5rem",
             color: colors.body,
-            maxWidth: "600px",
+            maxWidth: "1000px",
             lineHeight: "1.4",
             marginTop: "1rem",
           }}
         >
-          {RESUME_DATA.about}
+          {tagline}
         </div>
         <div
           style={{ fontSize: "1rem", color: colors.body, marginTop: "2rem" }}

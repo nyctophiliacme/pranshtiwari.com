@@ -1,4 +1,5 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import module from "node:module";
 
 if (!module.registerHooks) {
@@ -815,6 +816,64 @@ const checks = [
         i += 2 + bytes.readUInt16BE(i + 2);
       }
       if (found.length > 0) return `found ${found.join(", ")}`;
+    },
+  ],
+  [
+    "og:site_name is the name",
+    () => {
+      if (decode(meta("og:site_name") ?? "") !== RESUME_DATA.name) {
+        return `og:site_name is ${meta("og:site_name")}`;
+      }
+    },
+  ],
+  [
+    "the package is this site and ships no analytics",
+    () => {
+      const pkg = JSON.parse(
+        readFileSync(new URL("../package.json", import.meta.url), "utf8")
+      );
+      const problems = [];
+      if (pkg.name !== "pranshtiwari.com") problems.push(`name is ${pkg.name}`);
+      if (pkg.dependencies["@vercel/analytics"]) {
+        problems.push("depends on @vercel/analytics");
+      }
+      if (problems.length > 0) return problems.join("; ");
+    },
+  ],
+  [
+    "the icons are this site's, not the template's",
+    () => {
+      const template = new Set([
+        "72de8986354f5c948b29b7259aa1e1b5e8305a10f6b4de2f6b06376bf2e05051",
+        "fc2fb117f1d2a28f928da17d09d3cb5ceb165b06b64806bad1d293298e1840c7",
+      ]);
+      const found = ["favicon.ico", "apple-icon.png", "icon.png"]
+        .map((file) => new URL(`../src/app/${file}`, import.meta.url))
+        .filter((url) => existsSync(url))
+        .filter((url) =>
+          template.has(
+            createHash("sha256").update(readFileSync(url)).digest("hex")
+          )
+        )
+        .map((url) => url.pathname.split("/").at(-1));
+      if (found.length > 0) return `template icons: ${found.join(", ")}`;
+      if (!/<link rel="icon"/.test(html)) return "no icon link";
+      if (!/<link rel="apple-touch-icon"/.test(html)) return "no apple-touch-icon";
+    },
+  ],
+  [
+    "the README describes this site and credits the template",
+    () => {
+      const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+      const problems = [];
+      if (!readme.startsWith("# pranshtiwari.com")) problems.push("title");
+      if (!readme.includes("https://github.com/BartoszJarocki/cv")) {
+        problems.push("no template credit");
+      }
+      if (/\+48|cv\.jarocki\.me|Wroc[lł]aw/.test(readme)) {
+        problems.push("template README content");
+      }
+      if (problems.length > 0) return problems.join("; ");
     },
   ],
 ];

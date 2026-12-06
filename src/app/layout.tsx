@@ -1,4 +1,3 @@
-import { Analytics } from "@vercel/analytics/react";
 import { GeistMono } from "geist/font/mono";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
@@ -33,7 +32,7 @@ export const metadata: Metadata = {
     type: "profile",
     locale: "en_US",
     url: "/",
-    siteName: `${RESUME_DATA.name}'s CV`,
+    siteName: RESUME_DATA.name,
   },
   robots: {
     index: true,
@@ -75,10 +74,7 @@ export default function RootLayout({
       lang="en"
       className={`${GeistMono.variable} ${geistPixelSquare.variable}`}
     >
-      <body>
-        {children}
-        <Analytics />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
