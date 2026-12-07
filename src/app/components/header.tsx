@@ -135,16 +135,19 @@ export function Header() {
         <PrintContact links={contactLinks} />
       </div>
 
-      <Image
-        className="size-28 shrink-0 object-cover"
-        src={RESUME_DATA.avatar}
-        alt={`${RESUME_DATA.name}'s profile picture`}
-        width={112}
-        height={112}
-        sizes="112px"
-        quality={90}
-        preload={true}
-      />
+      {/* The cutout sits low in a tinted circle so the shoulders end on its curve. */}
+      <div className="size-32 shrink-0 overflow-hidden rounded-full bg-muted">
+        <Image
+          className="size-32 translate-y-2 scale-[1.04] object-cover object-top"
+          src={RESUME_DATA.avatar}
+          alt={`${RESUME_DATA.name}'s profile picture`}
+          width={128}
+          height={128}
+          sizes="128px"
+          quality={90}
+          preload={true}
+        />
+      </div>
     </header>
   );
 }

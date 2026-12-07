@@ -12,7 +12,12 @@ export const size = {
 
 export const contentType = "image/png";
 
-const colors = { bg: "#fafaf8", ink: "#1a1815", body: "#4a4744" };
+const colors = {
+  bg: "#fafaf8",
+  wash: "#f2f0ed",
+  ink: "#1a1815",
+  body: "#4a4744",
+};
 
 const avatarSignatures = {
   "image/jpeg": [0xff, 0xd8, 0xff],
@@ -82,16 +87,24 @@ export default async function Image() {
           textAlign: "center",
         }}
       >
-        {/* biome-ignore lint/performance/noImgElement: ImageResponse context requires img element */}
-        <img
-          src={avatar}
-          alt={RESUME_DATA.name}
+        <div
           style={{
-            width: "150px",
-            height: "150px",
+            display: "flex",
+            width: "160px",
+            height: "160px",
+            borderRadius: "50%",
+            overflow: "hidden",
+            background: colors.wash,
             marginBottom: "2rem",
           }}
-        />
+        >
+          {/* biome-ignore lint/performance/noImgElement: ImageResponse context requires img element */}
+          <img
+            src={avatar}
+            alt={RESUME_DATA.name}
+            style={{ width: "160px", height: "160px", marginTop: "10px" }}
+          />
+        </div>
         <div
           style={{
             fontSize: "3rem",
