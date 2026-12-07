@@ -7,10 +7,10 @@ export const contentType = "image/png";
 
 /** "PT" monogram; reads at 16px in a tab and 64px on high-DPI screens. */
 export default async function Icon() {
-  const geistBold = await readFile(
+  const interBold = await readFile(
     join(
       process.cwd(),
-      "node_modules/geist/dist/fonts/geist-sans/Geist-Bold.ttf"
+      "node_modules/@fontsource/inter/files/inter-latin-700-normal.woff"
     )
   );
 
@@ -25,7 +25,7 @@ export default async function Icon() {
         background: "#1a1815",
         color: "#fafaf8",
         borderRadius: "14px",
-        fontFamily: "Geist",
+        fontFamily: "Inter",
         fontSize: "34px",
         fontWeight: 700,
         letterSpacing: "-1px",
@@ -35,7 +35,7 @@ export default async function Icon() {
     </div>,
     {
       ...size,
-      fonts: [{ name: "Geist", data: geistBold, weight: 700, style: "normal" }],
+      fonts: [{ name: "Inter", data: interBold, weight: 700, style: "normal" }],
     }
   );
 }

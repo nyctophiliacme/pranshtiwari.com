@@ -1275,6 +1275,18 @@ const checks = [
       if (problems.length > 0) return problems.join("; ");
     },
   ],
+  [
+    "the name and headings use Inter, and Geist Sans is gone",
+    () => {
+      const css = stylesheets.join("\n");
+      const problems = [];
+      if (!/@font-face\{[^}]*font-family:\s*["']?Inter["']?[;,]/.test(css)) problems.push("no Inter @font-face");
+      if (!/\.font-sans\{font-family:var\(--font-inter\)/.test(css)) problems.push(".font-sans doesn't use --font-inter");
+      if (/--font-geist-sans/.test(css + html)) problems.push("Geist Sans is still loaded");
+      if (!/<h1\b[^>]*class="[^"]*\bfont-sans\b/.test(html)) problems.push("the name isn't font-sans");
+      if (problems.length > 0) return problems.join("; ");
+    },
+  ],
 ];
 
 let failures = 0;
