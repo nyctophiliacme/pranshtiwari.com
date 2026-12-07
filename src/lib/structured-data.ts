@@ -35,7 +35,7 @@ export function generateResumeStructuredData() {
       worksFor: currentRole && {
         "@type": "Organization",
         name: currentRole.company,
-        url: currentRole.link,
+        sameAs: currentRole.link,
       },
       alumniOf: education.map(({ school }) => ({
         "@type": "EducationalOrganization",

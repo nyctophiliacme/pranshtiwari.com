@@ -22,7 +22,7 @@ function CompanyLink({ company, link }: CompanyLinkProps) {
       href={link}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`${company} company website`}
+      aria-label={`${company} on LinkedIn`}
     >
       {company}
       <ExternalArrow />
@@ -112,11 +112,7 @@ function WorkExperienceItem({ work }: WorkExperienceItemProps) {
           ))}
         </ol>
       )}
-      <TagList
-        tags={badges}
-        label="Technologies used"
-        className="mt-2 print:mt-0.5"
-      />
+      <TagList tags={badges} label="Skills" className="mt-2 print:mt-0.5" />
     </>
   );
 }
