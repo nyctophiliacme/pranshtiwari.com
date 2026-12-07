@@ -20,11 +20,11 @@ pnpm dev                                  # http://localhost:3000
 pnpm check && pnpm build && pnpm verify   # what CI runs
 ```
 
-`pnpm verify` checks the built page, text, and markdown: headings and sections, links, metadata, accessibility rules, and that no phone number appears anywhere.
+`pnpm verify` starts the built site and checks the page, text, and markdown it serves: headings and sections, links, metadata, accessibility rules, and that no phone number appears anywhere.
 
 ## Deployment
 
-Pushes to `main` deploy to Vercel; pull requests get a preview URL.
+Pushes to `main` deploy to Vercel; pull requests get a preview URL. Vercel runs `pnpm build && pnpm verify` (see [`vercel.json`](vercel.json)), so a change that fails any check never replaces the live site.
 
 ## Credits
 
