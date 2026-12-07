@@ -1,6 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  images: {
+    // The photo is a 112px cutout; 90 keeps the face and edges sharp.
+    qualities: [90],
+  },
   async rewrites() {
     return {
       beforeFiles: [
