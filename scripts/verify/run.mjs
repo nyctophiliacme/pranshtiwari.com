@@ -13,6 +13,7 @@ import repo from "./checks/repo.mjs";
 const checks = [...page, ...content, ...formats, ...look, ...photo, ...repo];
 
 let failures = 0;
+let skipped = 0;
 for (const [name, check] of checks) {
   let problem;
   try {
@@ -21,11 +22,15 @@ for (const [name, check] of checks) {
     problem = error.message;
   }
   if (problem?.skip) {
+    skipped++;
     console.log(`skip ${name}: ${problem.skip}`);
     continue;
   }
   if (problem) failures++;
   console.log(problem ? `FAIL ${name}: ${problem}` : `ok   ${name}`);
 }
-console.log(`\n${checks.length - failures} of ${checks.length} checks pass.`);
+const ran = checks.length - skipped;
+console.log(
+  `\n${ran - failures} of ${ran} checks pass${skipped ? `, ${skipped} skipped` : ""}.`
+);
 process.exitCode = failures ? 1 : 0;

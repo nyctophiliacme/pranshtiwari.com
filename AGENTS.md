@@ -7,10 +7,10 @@ Read this file before changing anything. The README covers the same ground in br
 ## Rules
 
 1. **Content comes from the owner's resume.** Change wording, numbers or dates only to match what the owner gave you. Never invent or "improve" claims.
-2. **No phone number anywhere**: not on the site, not in tracked files, not in commit messages. `pnpm verify` fails on any run of 8 or more digits in a tracked file.
+2. **No phone number anywhere**: not on the site, not in tracked files, not in commit messages. `pnpm verify` fails on a phone number in any output, and on a run of 8 or more digits in a tracked file. Exceptions are the lockfile, binaries, icon paths and one allowlisted public ID; GitHub CI runs this check.
 3. **Write the check first.** A change in behaviour comes with a check in `scripts/verify/checks/` that fails before the change and passes after it. Run it and watch it fail.
 4. **Every check passes before you hand off.** Run `pnpm check && pnpm typecheck && pnpm build && pnpm verify`. Vercel runs `pnpm verify` too, and a failing check blocks the deploy.
-5. **One change per pull request**, branched from `main`. Open it as a draft; the owner reviews and merges. Push over the HTTPS remote that is already set up; never switch it to SSH.
+5. **One change per pull request**, branched from `main`. Open it as a draft; the owner reviews and merges.
 6. **Keep it small.** Don't add dependencies, config or abstractions the change doesn't need. A helper earns its place when two or more files use it.
 
 ## Commands
@@ -39,9 +39,10 @@ src/data/resume-data.ts   the content (typed by src/lib/types.ts)
 ```
 
 - `next.config.js` serves `/index.txt` to `curl` and `/index.md` to requests that send `Accept: text/markdown`.
-- `src/lib/resume.ts` holds the shared helpers: which sections show, the current role, contact links, URL display and date ranges. It is server-only.
+- `src/lib/resume.ts` holds the shared helpers: which sections show, the current role, contact links and URL display. It is server-only. `src/lib/dates.ts` formats date ranges for every version.
 - `src/components/` holds the parts the sections share. `src/components/ui/` has the small building blocks (`ExternalLink`, `PrintUrl`, `TagList`, `DateRange`, `Section`).
 - Sections whose lists are empty disappear everywhere: the page, text, markdown and headings. `SECTION_TITLES` at the bottom of the data file sets their order and names.
+- A few checks need data to exercise a feature: a company with several roles, an inline link, a bold lead-in, a skills list, and an entry without a link. If you remove the last such entry, the check says so. Update the check rather than adding fake data.
 
 ### Theme
 
@@ -63,9 +64,14 @@ src/data/resume-data.ts   the content (typed by src/lib/types.ts)
 2. Strip its metadata; the check reads the PNG chunks and fails on EXIF or text.
 3. `src/app/components/header.tsx` sets the circle and how the cutout sits in it. `src/app/opengraph-image.tsx` does the same for the social card.
 
-**Change a colour.** Edit the value in `src/app/globals.css`. Dark values appear twice there (device setting and visitor's choice); change both, which a check enforces. If the colour is the background, ink or body, update the hex copy in `src/lib/palette.ts` too.
+**Change a colour.** Edit the value in `src/app/globals.css`. Dark values appear twice there (device setting and visitor's choice); change both, which a check enforces. `src/lib/palette.ts` has hex copies of `bg`, `wash`, `ink`, `body` and the dark `bg`, used for the browser bar, the social card (including the photo circle) and the favicon. Update the copy whenever its colour changes.
 
-**Change the heading font.** Swap the `next/font` import in `src/app/layout.tsx`, update `fontFamily.sans` in `tailwind.config.js`, and point `src/lib/og-fonts.ts` at the new font's WOFF files. The image renderer (Satori) can't read WOFF2.
+**Change the heading font.** Inter is named in six files; change them together:
+1. The `next/font` import and its CSS variable in `src/app/layout.tsx`.
+2. `fontFamily.sans` in `tailwind.config.js`.
+3. `src/lib/og-fonts.ts`: the font name and the WOFF files it reads. Add the font's `@fontsource` package, since the image renderer (Satori) can't read WOFF2.
+4. `fontFamily` in `src/app/icon.tsx` and `src/app/opengraph-image.tsx`.
+5. The check "the name and headings use Inter, and Geist Sans is gone" in `scripts/verify/checks/look.mjs`. Change it first, so it fails until the swap is done.
 
 **Add a section.**
 1. Add its list to `ResumeData` in `src/lib/types.ts`, and its title to `SECTION_TITLES`.
@@ -95,7 +101,7 @@ Check what the built site **serves**, never files under `.next/`. Vercel's build
 ## Deploying
 
 - Pushes to `main` deploy to production on Vercel. Pull requests get a preview URL, which needs a Vercel login to open.
-- Vercel runs `pnpm build && pnpm verify` (see `vercel.json`), so the live site only changes when every check passes.
+- Vercel runs `pnpm build && pnpm verify` (see `vercel.json`), so a failing check blocks the deploy. The few checks that need git history skip there and run in GitHub CI.
 - GitHub CI (`.github/workflows/ci.yml`) runs `pnpm check`, `pnpm build` and `pnpm verify` on every pull request.
 - DNS is on Cloudflare. The apex domain is primary; `www` redirects to it.
 
@@ -104,5 +110,6 @@ Check what the built site **serves**, never files under `.next/`. Vercel's build
 - **Print:** the page prints to two A4 pages. Elements with `print:` classes control that layout; after layout changes, check the print preview.
 - **Text version:** keep it within 80 columns; a check fails on longer lines.
 - **Markdown version:** `markdown.ts` escapes text, so put links in the data as `[label](url)`, never as raw markdown elsewhere.
+- **Files the checks load directly:** `scripts/verify/site.mjs` imports `src/data/resume-data.ts` and `src/lib/inline.ts` with plain Node, which strips TypeScript types but knows nothing of the `@/` alias. In those two files, import from `@/` only with `import type`, and use only TypeScript that Node can strip (no `enum`, no `namespace`). Otherwise `pnpm verify`, and with it the deploy, fails.
 - **Images:** `next.config.js` allows only image quality 90. Using another quality needs an entry there.
 - **Template history:** this started from the Minimalist CV template. A check fails if template names or content come back.

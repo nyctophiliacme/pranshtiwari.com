@@ -1,7 +1,7 @@
 // Privacy and repo hygiene: no phone number, no template leftovers, honest package and docs.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import {
   html,
   jsonLdScripts,
@@ -151,8 +151,17 @@ export default [
     },
   ],
   [
-    "CLAUDE.md points to AGENTS.md, and every path and pnpm script the docs name exists",
+    "CLAUDE.md points to AGENTS.md, and every file and pnpm script the docs name exists",
     () => {
+      // Bare names such as `header.tsx` must match a file somewhere in the repo.
+      const names = new Set([
+        ...readdirSync(repoFile(".")),
+        ...["src", "scripts", ".github"].flatMap((dir) =>
+          readdirSync(repoFile(dir), { recursive: true }).map((path) =>
+            path.split("/").at(-1)
+          )
+        ),
+      ]);
       const docs = ["README.md", "AGENTS.md", "CLAUDE.md"];
       const missing = docs.filter((doc) => !existsSync(repoFile(doc)));
       if (missing.length > 0) return `missing ${missing.join(", ")}`;
@@ -171,18 +180,25 @@ export default [
         ["README.md", readme],
         ["AGENTS.md", agents],
       ]) {
-        // Paths in code spans, and link targets in the prose around them.
+        // Repo paths anywhere (code spans and the diagram), bare file names in
+        // code spans, and link targets in the prose.
         const prose = content
           .replace(/```[\s\S]*?```/g, "")
           .replace(/`[^`\n]*`/g, "");
         const paths = [
           ...content.matchAll(
-            /`((?:src|scripts|\.github|public)\/[^`\s*<>{}]*)`/g
+            /(?<![\w/@.-])((?:src|scripts|\.github|public)\/[\w./[\]-]*)/g
           ),
           ...prose.matchAll(/\]\(((?!https?:|#)[^)\s]+)\)/g),
-        ].map(([, path]) => path);
+        ].map(([, path]) => path.replace(/\.$/, ""));
         for (const path of new Set(paths)) {
           if (!existsSync(repoFile(path))) problems.push(`${doc}: ${path}`);
+        }
+        const files = content.matchAll(
+          /`([\w.-]+\.(?:tsx?|mjs|js|json|css|md|ya?ml|png))`/g
+        );
+        for (const [, file] of files) {
+          if (!names.has(file)) problems.push(`${doc}: ${file}`);
         }
         for (const [, script] of content.matchAll(/\bpnpm ([a-z][\w:-]*)/g)) {
           if (!builtIn.has(script) && !(script in scripts)) {

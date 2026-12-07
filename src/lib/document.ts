@@ -1,8 +1,8 @@
 import { SECTION_TITLES } from "@/data/resume-data";
+import { formatDateRange } from "@/lib/dates";
 import { parseInline } from "@/lib/inline";
 import {
   displayUrl,
-  formatDateRange,
   getContactLinks,
   getEmploymentRange,
   getSections,

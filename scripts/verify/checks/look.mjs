@@ -301,7 +301,9 @@ export default [
   [
     "the two dark palettes in globals.css match",
     () => {
-      const [, css] = sources.find(([file]) => file === "app/globals.css");
+      const [, css] =
+        sources.find(([file]) => file === "app/globals.css") ?? [];
+      if (css === undefined) return "no src/app/globals.css";
       const block = (selector) => {
         const start = css.indexOf(`${selector} {`);
         if (start === -1) throw new Error(`no ${selector} block`);

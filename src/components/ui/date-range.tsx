@@ -1,4 +1,4 @@
-import { formatDateRange } from "@/lib/resume";
+import { formatDateRange } from "@/lib/dates";
 
 interface DateRangeProps {
   start: string;

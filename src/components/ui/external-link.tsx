@@ -25,7 +25,7 @@ export function ExternalLink({ href, label, children }: ExternalLinkProps) {
         className="font-normal text-muted-foreground print:hidden"
         aria-hidden="true"
       >
-        {" ↗"}
+        {"\u00a0↗"}
       </span>
     </a>
   );
