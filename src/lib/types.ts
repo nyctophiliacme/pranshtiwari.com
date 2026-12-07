@@ -17,6 +17,8 @@ export interface Highlight {
 
 export interface Role {
   title: string;
+  /** Shown beside the title, e.g. "AWS Billing". Kept out of the page title. */
+  team?: string;
   location: string;
   /** Display dates, e.g. "Aug 2023". */
   start: string;

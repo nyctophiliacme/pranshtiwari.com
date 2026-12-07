@@ -51,11 +51,12 @@ export const RESUME_DATA: ResumeData = {
       roles: [
         {
           title: "Senior Software Engineer",
+          team: "Authentication",
           location: "Berlin, Germany",
           start: "Aug 2023",
           end: null,
           description:
-            "Authentication team: login, sign-up, SSO, MFA and the user identity every service relies on.",
+            "Login, sign-up, SSO, MFA and the user identity every service relies on.",
           highlights: [
             {
               lead: "Retired PHP at Miro.",
@@ -91,12 +92,11 @@ export const RESUME_DATA: ResumeData = {
       badges: ["Java", "Scala", "Spark", "AWS", "React"],
       roles: [
         {
-          title: "Software Development Engineer II · AWS Billing",
+          title: "Software Development Engineer II",
+          team: "AWS Billing",
           location: "Berlin, Germany",
           start: "Nov 2021",
           end: "Jun 2023",
-          description:
-            "AWS Billing and Metering: computes and processes out-of-cycle bills for AWS services such as EC2, Route 53, Premium Support and Marketplace.",
           highlights: [
             {
               lead: "Scaled a core AWS Billing service 90x.",
@@ -106,53 +106,31 @@ export const RESUME_DATA: ResumeData = {
               lead: "Made a tier-1 AWS Billing service dynamically configurable.",
               text: "Designed and built its AWS AppConfig integration, so allowlists, rate limits and feature releases can be changed in real time with no code push.",
             },
-            {
-              lead: "Modernized tier-1 services in AWS's isolated US government regions.",
-              text: "Migrated them to Amazon Linux 2, reviving and redeploying legacy code packages that had gone untouched for nine years.",
-            },
           ],
         },
         {
-          title: "Software Development Engineer II · Amazon Business",
+          title: "Software Development Engineer II",
+          team: "Amazon Business",
           location: "Hyderabad, India",
           start: "Jul 2020",
           end: "Oct 2021",
-          description:
-            "Amazon Business Analytics: analytics features for Business Prime customers.",
           highlights: [
             {
               lead: "Built Amazon Business Insights.",
               text: "It's an analytics product that helps business customers cut costs, diversify suppliers and stay compliant. Owned everything from the Spark (Scala) pipelines on AWS Glue that analyze order history to the service integrations and React UI that deliver the recommendations.",
             },
-            {
-              lead: "Grew Spend Visibility adoption by 110%",
-              text: "by redesigning the Amazon Business Analytics homepage in React and Redux.",
-            },
-            {
-              lead: "Streamlined Spend Visibility onboarding for Business Prime customers.",
-              text: "Validated datasets across the S3 buckets of 100,000+ AWS accounts and rebuilt the onboarding flow.",
-            },
           ],
         },
         {
-          title: "Software Development Engineer I · Amazon Business",
+          title: "Software Development Engineer I",
+          team: "Amazon Business",
           location: "Hyderabad, India",
           start: "Mar 2019",
           end: "Jun 2020",
-          description:
-            "Amazon Business Analytics: reporting and analytics features for business customers.",
           highlights: [
             {
-              lead: "Launched Business Prime in France, Italy, Spain and Canada,",
-              text: "which grew new business customers by 22%. Also launched a Spend Visibility dashboard that helps customers track their buying patterns and spending goals, and gave Business Prime users unlimited AWS QuickSight Reader licenses.",
-            },
-            {
-              lead: "Designed and built the Embedded Dashboard feature,",
-              text: "which shows AWS QuickSight dashboards inside the Amazon Business Analytics homepage. Ran a proof of concept to confirm it was feasible, then moved to QuickSight's public APIs and rolled it out in phases.",
-            },
-            {
-              lead: "Worked on the Reports feature,",
-              text: "which shows purchase details at the order level. Fixed bulk invoice downloads, reduced the time to download CSV reports and made the team's services easier to maintain.",
+              lead: "Grew Spend Visibility adoption by 110%",
+              text: "by redesigning the Amazon Business Analytics homepage. Also launched Business Prime in France, Italy, Spain and Canada, which grew new business customers by 22%.",
             },
           ],
         },
@@ -168,24 +146,10 @@ export const RESUME_DATA: ResumeData = {
           location: "Hyderabad, India",
           start: "Jul 2018",
           end: "Mar 2019",
-          description:
-            "Backend of Toppr, an EdTech startup offering learning courses and tutoring to students.",
           highlights: [
             {
               lead: "Built Live Challenges.",
               text: "A real-time quiz feature for an EdTech platform (Node.js, Socket.io, Redis, Kubernetes) that raised average daily time spent on the platform from 110 to 140 minutes.",
-            },
-            {
-              lead: "Moved the OTP flow into its own service",
-              text: "using AWS SQS and Lambda, which eliminated sign-up drop-offs caused by downtime in the main service.",
-            },
-            {
-              lead: "Cut average API response time by 50%.",
-              text: "Used New Relic and Sentry data to speed up feature APIs, load-tested them with Locust and revamped the bookmark feature to reduce server memory and CPU use.",
-            },
-            {
-              lead: "Designed and built a generic system",
-              text: "for storing user feedback and ratings for features across the product.",
             },
           ],
         },
@@ -201,16 +165,9 @@ export const RESUME_DATA: ResumeData = {
           location: "Hyderabad, India",
           start: "Jul 2017",
           end: "Jul 2018",
-          description:
-            "Supply Chain Management Financial Orchestration team: Java, Oracle ADF and Oracle Database.",
           highlights: [
             {
-              lead: "Built supply chain financial orchestration features for Oracle Cloud,",
-              text: "including UI features with Oracle JET, a JavaScript toolkit that includes RequireJS, Knockout.js and visualization components.",
-            },
-            {
-              lead: "Built an internal bot",
-              text: "that automated the team's version-control workflows in ADE, Oracle's internal version control system.",
+              text: "Built supply chain financial orchestration features for Oracle Cloud. Also built an internal bot that automated the team's version-control workflows.",
             },
           ],
         },

@@ -1197,6 +1197,31 @@ const checks = [
       if (problems.length > 0) return problems.join("; ");
     },
   ],
+  [
+    "each role names its team beside the title, and the page title uses the title alone",
+    () => {
+      const problems = [];
+      const page = decode(
+        html.replace(/<\/?span\b[^>]*>/g, "").replace(/<[^>]+>/g, " ")
+      ).replace(/\s+/g, " ");
+      const words = text.replace(/\s+/g, " ");
+      const plainMarkdown = unescape(markdown);
+      for (const { title, team } of roles()) {
+        if (title.includes(" · ")) problems.push(`"${title}" holds a team`);
+        if (!team) continue;
+        const shown = `${title} · ${team}`;
+        if (!page.includes(shown)) problems.push(`page lacks "${shown}"`);
+        if (!plainMarkdown.includes(shown)) problems.push(`markdown lacks "${shown}"`);
+        if (!words.includes(shown)) problems.push(`text lacks "${shown}"`);
+      }
+      const current = roles().find(({ end }) => end === null);
+      const pageTitle = decode(html.match(/<title>(.*?)<\/title>/)?.[1] ?? "");
+      if (current?.team && pageTitle.includes(current.team)) {
+        problems.push(`page title "${pageTitle}" names the team`);
+      }
+      if (problems.length > 0) return problems.join("; ");
+    },
+  ],
 ];
 
 let failures = 0;
