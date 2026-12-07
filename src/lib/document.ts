@@ -75,7 +75,9 @@ const sections: Record<SectionKey, (data: ResumeData) => Block[]> = {
         link: job.link ? web(job.link) : undefined,
         dates: dates(range.start, range.end),
         roles: job.roles.map((role) => ({
-          title: `${role.title} · ${role.location}`,
+          title: [role.title, role.team, role.location]
+            .filter(Boolean)
+            .join(" · "),
           dates: job.roles.length > 1 ? dates(role.start, role.end) : undefined,
           description: role.description ? rich(role.description) : undefined,
           highlights: role.highlights.map(highlight),

@@ -37,7 +37,7 @@ interface RoleTitleProps {
 function RoleTitle({ role }: RoleTitleProps) {
   return (
     <h4 className="text-[15px] leading-snug text-body print:text-[12px] print:leading-tight">
-      {role.title}
+      {role.team ? `${role.title} · ${role.team}` : role.title}
       <span className="whitespace-nowrap text-muted-foreground">
         {" "}
         · {role.location}
