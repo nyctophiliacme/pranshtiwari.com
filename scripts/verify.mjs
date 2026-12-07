@@ -811,7 +811,9 @@ const checks = [
     "skills list every group with its items in the page, the text and the markdown",
     () => {
       const section = sections.get(SECTION_TITLES.skills) ?? "";
-      const page = decode(section.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ");
+      const page = decode(
+        section.replace(/<\/?span\b[^>]*>/g, "").replace(/<[^>]+>/g, " ")
+      ).replace(/\s+/g, " ");
       const words = text.replace(/\s+/g, " ");
       const plainMarkdown = unescape(markdown);
       const problems = RESUME_DATA.skills.flatMap(({ name, items }) => {
@@ -1171,6 +1173,28 @@ const checks = [
       if (!hint) return "no hint";
       if (/\+J/.test(hint)) return "hint shows +J";
       if (!/>J</.test(hint) && !/\bJ<\/kbd>/.test(hint)) return "hint lacks J";
+    },
+  ],
+  [
+    "skill labels stay on one line and hyphenated skills don't split",
+    () => {
+      const list = sections.get(SECTION_TITLES.skills)?.match(/<dl\b.*?<\/dl>/s)?.[0];
+      if (!list) return "no skills list";
+      const problems = [];
+      if (!/<dl\b[^>]*\bsm:grid-cols-\[max-content_1fr\]/.test(list)) {
+        problems.push("label column doesn't fit its longest label");
+      }
+      const wrapping = [...list.matchAll(/<dt\b([^>]*)>(.*?)<\/dt>/gs)]
+        .filter(([, attributes]) => !/\bwhitespace-nowrap\b/.test(attributes))
+        .map(([, , name]) => decode(name));
+      if (wrapping.length > 0) problems.push(`labels can wrap: ${wrapping.join(", ")}`);
+      const split = [...list.matchAll(/<dd\b[^>]*>(.*?)<\/dd>/gs)].flatMap(([, values]) =>
+        [...values.replace(/<span class="whitespace-nowrap">[^<]*<\/span>/g, "").matchAll(/[\w.]+-[\w.]+/g)].map(
+          ([word]) => word
+        )
+      );
+      if (split.length > 0) problems.push(`can split at the hyphen: ${split.join(", ")}`);
+      if (problems.length > 0) return problems.join("; ");
     },
   ],
 ];
