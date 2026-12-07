@@ -20,7 +20,7 @@ pnpm dev                                  # http://localhost:3000
 pnpm check && pnpm build && pnpm verify   # what CI runs
 ```
 
-`pnpm verify` checks the built page, text, and markdown: headings and sections, links, metadata, accessibility rules, and that no phone number appears anywhere.
+`pnpm verify` starts the built site and checks the page, text, and markdown it serves: headings and sections, links, metadata, accessibility rules, and that no phone number appears anywhere.
 
 ## Deployment
 

@@ -1,7 +1,9 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import module from "node:module";
+import module, { createRequire } from "node:module";
+import { createServer } from "node:net";
+import { setTimeout as sleep } from "node:timers/promises";
 
 if (!module.registerHooks) {
   console.error(
@@ -44,10 +46,72 @@ const inlineLinks = () =>
   );
 const hasRoles = RESUME_DATA.work.every((job) => Array.isArray(job.roles));
 
-const read = (file) =>
-  readFileSync(new URL(`../.next/server/app/${file}`, import.meta.url), "utf8");
+// Check what the built site serves, not where Next.js keeps its files: that
+// layout changes between hosts (Vercel's build adapter moves it).
+const ROUTES = [
+  "/",
+  "/index.txt",
+  "/index.md",
+  "/llms.txt",
+  "/robots.txt",
+  "/sitemap.xml",
+];
+const freePort = () =>
+  new Promise((resolve, reject) => {
+    const probe = createServer()
+      .once("error", reject)
+      .listen(0, "127.0.0.1", () => {
+        const { port } = probe.address();
+        probe.close(() => resolve(port));
+      });
+  });
+const fetchBuiltSite = async () => {
+  const port = await freePort();
+  const next = createRequire(import.meta.url).resolve("next/dist/bin/next");
+  const server = spawn(
+    process.execPath,
+    [next, "start", "--port", String(port), "--hostname", "127.0.0.1"],
+    { stdio: ["ignore", "ignore", "inherit"] }
+  );
+  const exited = new Promise((resolve) => server.once("exit", resolve));
+  try {
+    const get = (route) =>
+      fetch(`http://127.0.0.1:${port}${route}`, {
+        headers: { accept: "text/html" },
+        redirect: "manual",
+      });
+    for (let tries = 0; ; tries++) {
+      if (server.exitCode !== null) {
+        throw new Error(`next start exited with code ${server.exitCode}`);
+      }
+      try {
+        await get("/");
+        break;
+      } catch (error) {
+        if (tries === 120) {
+          throw new Error(`next start did not answer in 30s: ${error.message}`);
+        }
+        await sleep(250);
+      }
+    }
+    const pages = {};
+    for (const route of ROUTES) {
+      const response = await get(route);
+      if (response.status !== 200) {
+        throw new Error(`${route} returned ${response.status}`);
+      }
+      pages[route] = await response.text();
+    }
+    return pages;
+  } finally {
+    server.kill();
+    await exited;
+  }
+};
+const pages = await fetchBuiltSite();
+const read = (route) => pages[route];
 
-const html = read("index.html");
+const html = read("/");
 const sources = readdirSync(new URL("../src", import.meta.url), {
   recursive: true,
 })
@@ -120,10 +184,10 @@ const articles = (key) => {
   return found;
 };
 
-const styledText = read("index.txt.body");
+const styledText = read("/index.txt");
 const text = styledText.replace(/\x1b\[[0-9;]*m/g, "");
-const markdown = read("index.md.body");
-const llms = read("llms.txt.body");
+const markdown = read("/index.md");
+const llms = read("/llms.txt");
 const unescape = (md) => md.replace(/\\([!-/:-@[-`{-~])/g, "$1");
 const site = new URL(RESUME_DATA.siteUrl).origin;
 
@@ -295,7 +359,7 @@ const checks = [
   [
     "generated robots.txt allows /_next/",
     () => {
-      if (/^Disallow:\s*\/_next\//im.test(read("robots.txt.body"))) {
+      if (/^Disallow:\s*\/_next\//im.test(read("/robots.txt"))) {
         return "disallows /_next/";
       }
     },
@@ -765,8 +829,8 @@ const checks = [
         text,
         markdown,
         llms,
-        "robots.txt": read("robots.txt.body"),
-        "sitemap.xml": read("sitemap.xml.body"),
+        "robots.txt": read("/robots.txt"),
+        "sitemap.xml": read("/sitemap.xml"),
       };
       // tel: links and "+<country code> …" numbers.
       const phone = /tel:|\+\d[\d ()-]{7,}\d/;
