@@ -1,5 +1,8 @@
+// The shape of src/data/resume-data.ts. The page, the text and markdown
+// versions, the social card and the JSON-LD all read from that one object.
 import type { StaticImageData } from "next/image";
 
+/** Icons the header can draw. A new one also needs an entry in ICON_MAP (header.tsx). */
 export type SocialIcon = "github" | "linkedin" | "stackoverflow";
 
 export interface SocialLink {
@@ -22,6 +25,7 @@ export interface Role {
   location: string;
   /** Display dates, e.g. "Aug 2023". */
   start: string;
+  /** null for the current role, shown as "Present". */
   end: string | null;
   /** One-line team intro. May contain `[label](https://url)` links. */
   description?: string;
@@ -30,8 +34,9 @@ export interface Role {
 
 export interface WorkEntry {
   company: string;
-  /** Omit when the company's site is gone. */
+  /** The company's LinkedIn page. Omit to show the name without a link. */
   link?: string;
+  /** Shown under the roles, labelled "Skills". */
   badges: string[];
   /** Newest first. */
   roles: Role[];
@@ -68,13 +73,19 @@ export interface Project {
   link?: string;
 }
 
+/** Every list may be empty; its section then disappears everywhere. */
 export interface ResumeData {
   name: string;
   location: string;
+  /** A map link for the location. */
   locationLink: string;
+  /** The line under the name, parts joined with " · ". */
   about: string;
+  /** The About section. */
   summary: string;
+  /** A transparent PNG cutout imported from src/data. */
   avatar: StaticImageData;
+  /** The live site's origin; canonical URLs and JSON-LD build on it. */
   siteUrl: string;
   personalWebsiteUrl?: string;
   contact: {

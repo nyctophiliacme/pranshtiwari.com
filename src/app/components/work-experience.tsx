@@ -1,5 +1,5 @@
 import { DateRange } from "@/components/ui/date-range";
-import { ExternalArrow } from "@/components/ui/external-arrow";
+import { ExternalLink } from "@/components/ui/external-link";
 import { HighlightList } from "@/components/ui/highlight-list";
 import { InlineText } from "@/components/ui/inline-text";
 import { Section } from "@/components/ui/section";
@@ -7,28 +7,6 @@ import { TagList } from "@/components/ui/tag-list";
 import { SECTION_TITLES } from "@/data/resume-data";
 import { getEmploymentRange } from "@/lib/resume";
 import type { Role, WorkEntry } from "@/lib/types";
-
-interface CompanyLinkProps {
-  company: WorkEntry["company"];
-  link: WorkEntry["link"];
-}
-
-function CompanyLink({ company, link }: CompanyLinkProps) {
-  if (!link) return company;
-
-  return (
-    <a
-      className="hover:underline"
-      href={link}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`${company} on LinkedIn`}
-    >
-      {company}
-      <ExternalArrow />
-    </a>
-  );
-}
 
 interface RoleTitleProps {
   role: Role;
@@ -77,7 +55,9 @@ function WorkExperienceItem({ work }: WorkExperienceItemProps) {
       <div className="space-y-1 print:space-y-0.5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-2">
           <h3 className="font-sans text-base font-semibold leading-snug print:text-[12px] print:leading-none">
-            <CompanyLink company={company} link={link} />
+            <ExternalLink href={link} label={`${company} on LinkedIn`}>
+              {company}
+            </ExternalLink>
           </h3>
           <DateRange
             start={range.start}

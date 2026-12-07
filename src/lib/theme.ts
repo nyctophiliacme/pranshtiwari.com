@@ -1,8 +1,11 @@
+import { PALETTE } from "@/lib/palette";
+
 export type Theme = "light" | "dark";
 
+/** The browser's theme-color for each theme: the page background. */
 export const THEME_COLORS: Record<Theme, string> = {
-  light: "#fafaf8",
-  dark: "#0d0c0a",
+  light: PALETTE.light.bg,
+  dark: PALETTE.dark.bg,
 };
 
 const KEY = "theme";

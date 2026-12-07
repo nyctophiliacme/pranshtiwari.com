@@ -1,28 +1,24 @@
 import { cn } from "@/lib/utils";
 
-const variants = {
-  tags: "text-[13px] leading-relaxed text-muted-foreground print:text-[9px] print:leading-snug",
-  skills:
-    "text-sm leading-relaxed text-body print:text-[10px] print:leading-snug",
-};
-
 interface TagListProps {
   tags: readonly string[];
+  /** Accessible name for the list, e.g. "Skills". */
   label: string;
-  variant?: keyof typeof variants;
   className?: string;
 }
 
-export function TagList({
-  tags,
-  label,
-  variant = "tags",
-  className,
-}: TagListProps) {
+/** Tags on one wrapping line, separated by dots that stay with the tag before. */
+export function TagList({ tags, label, className }: TagListProps) {
   if (tags.length === 0) return null;
 
   return (
-    <ul className={cn(variants[variant], className)} aria-label={label}>
+    <ul
+      className={cn(
+        "text-[13px] leading-relaxed text-muted-foreground print:text-[9px] print:leading-snug",
+        className
+      )}
+      aria-label={label}
+    >
       {tags.map((tag, index) => (
         <li key={tag} className="inline whitespace-nowrap">
           {tag}

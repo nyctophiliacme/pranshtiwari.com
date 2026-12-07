@@ -1,33 +1,9 @@
-import { ExternalArrow } from "@/components/ui/external-arrow";
+import { ExternalLink } from "@/components/ui/external-link";
+import { PrintUrl } from "@/components/ui/print-url";
 import { Section } from "@/components/ui/section";
 import { TagList } from "@/components/ui/tag-list";
 import { SECTION_TITLES } from "@/data/resume-data";
-import { displayUrl } from "@/lib/resume";
 import type { Project } from "@/lib/types";
-
-interface ProjectLinkProps {
-  title: string;
-  link?: string;
-}
-
-function ProjectLink({ title, link }: ProjectLinkProps) {
-  if (!link) {
-    return <span>{title}</span>;
-  }
-
-  return (
-    <a
-      href={link}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="hover:underline"
-      aria-label={`${title} project (opens in new tab)`}
-    >
-      {title}
-      <ExternalArrow />
-    </a>
-  );
-}
 
 interface ProjectItemProps {
   project: Project;
@@ -39,16 +15,11 @@ function ProjectItem({ project }: ProjectItemProps) {
   return (
     <>
       <h3 className="font-sans text-base font-semibold leading-snug print:text-[12px] print:leading-none">
-        <ProjectLink title={title} link={link} />
+        <ExternalLink href={link} label={`${title} project (opens in new tab)`}>
+          {title}
+        </ExternalLink>
       </h3>
-      {link && (
-        <a
-          className="hidden underline print:block print:break-words print:text-[10px] print:leading-tight"
-          href={link}
-        >
-          {displayUrl(link)}
-        </a>
-      )}
+      {link && <PrintUrl href={link} />}
       <p className="mt-1 text-pretty text-[13px] text-body print:mt-0.5 print:text-[10px] print:leading-tight">
         {description}
       </p>

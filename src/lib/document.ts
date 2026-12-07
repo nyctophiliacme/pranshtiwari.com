@@ -1,4 +1,5 @@
 import { SECTION_TITLES } from "@/data/resume-data";
+import { formatDateRange } from "@/lib/dates";
 import { parseInline } from "@/lib/inline";
 import {
   displayUrl,
@@ -53,9 +54,6 @@ export type Block =
 
 const web = (href: string): Link => ({ href, url: displayUrl(href) });
 
-const dates = (start: string, end: string | null) =>
-  `${start} – ${end ?? "Present"}`;
-
 const rich = (text: string): Inline[] =>
   parseInline(text).map((part) =>
     typeof part === "string" ? part : { label: part.label, link: web(part.url) }
@@ -73,12 +71,15 @@ const sections: Record<SectionKey, (data: ResumeData) => Block[]> = {
         kind: "entry",
         name: job.company,
         link: job.link ? web(job.link) : undefined,
-        dates: dates(range.start, range.end),
+        dates: formatDateRange(range.start, range.end),
         roles: job.roles.map((role) => ({
           title: [role.title, role.team, role.location]
             .filter(Boolean)
             .join(" · "),
-          dates: job.roles.length > 1 ? dates(role.start, role.end) : undefined,
+          dates:
+            job.roles.length > 1
+              ? formatDateRange(role.start, role.end)
+              : undefined,
           description: role.description ? rich(role.description) : undefined,
           highlights: role.highlights.map(highlight),
         })),
@@ -98,7 +99,7 @@ const sections: Record<SectionKey, (data: ResumeData) => Block[]> = {
       kind: "entry",
       name: school.school,
       link: school.link ? web(school.link) : undefined,
-      dates: [dates(school.start, school.end), school.note]
+      dates: [formatDateRange(school.start, school.end), school.note]
         .filter(Boolean)
         .join(" · "),
       roles: [

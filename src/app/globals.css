@@ -2,6 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
+/* The palette, as OKLCH lightness, chroma and hue; tailwind.config.js maps
+   these to colour names (bg-background, text-body, ...). src/lib/palette.ts
+   holds hex copies for the browser chrome, social card and favicon. */
 @layer base {
   :root {
     --bg: 98.4% 0.0025 95;
@@ -16,7 +19,8 @@
   }
 
   /* Dark on screen only, so print stays light. The device setting decides
-     until the visitor picks a theme, which sets data-theme on <html>. */
+     until the visitor picks a theme, which sets data-theme on <html>.
+     The two dark blocks must stay identical. */
   @media screen and (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg: 15.5% 0.004 70;

@@ -1,7 +1,7 @@
-import { ExternalArrow } from "@/components/ui/external-arrow";
+import { ExternalLink } from "@/components/ui/external-link";
+import { PrintUrl } from "@/components/ui/print-url";
 import { Section } from "@/components/ui/section";
 import { SECTION_TITLES } from "@/data/resume-data";
-import { displayUrl } from "@/lib/resume";
 import type { BlogPost } from "@/lib/types";
 
 interface BlogItemProps {
@@ -14,25 +14,12 @@ function BlogItem({ post }: BlogItemProps) {
   return (
     <>
       <h3 className="font-sans text-base font-semibold leading-snug print:text-[12px] print:leading-tight">
-        <a
-          className="hover:underline"
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {title}
-          <ExternalArrow />
-        </a>
+        <ExternalLink href={url}>{title}</ExternalLink>
       </h3>
       <p className="mt-0.5 text-[13px] text-muted-foreground print:text-[10px] print:leading-tight">
         {publisher} · {date}
       </p>
-      <a
-        className="hidden underline print:block print:break-words print:text-[10px] print:leading-tight"
-        href={url}
-      >
-        {displayUrl(url)}
-      </a>
+      <PrintUrl href={url} />
     </>
   );
 }
