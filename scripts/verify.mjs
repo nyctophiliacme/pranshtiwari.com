@@ -906,7 +906,7 @@ const checks = [
     },
   ],
   [
-    "the photo is a transparent cutout with no frame behind it",
+    "the photo is a transparent cutout in a tinted circle",
     () => {
       const bytes = avatarBytes();
       const chunks = pngChunks(bytes);
@@ -921,11 +921,15 @@ const checks = [
       );
       // Row 0, pixel 0: every PNG filter leaves the first pixel of the first row as is.
       if (pixels[4] !== 0) return `top-left corner alpha is ${pixels[4]}, not transparent`;
-      const img = html.match(/<img\b[^>]*alt="[^"]*profile picture"[^>]*>/)?.[0] ?? "";
-      const frame = (img.match(/class="([^"]*)"/)?.[1] ?? "")
-        .split(/\s+/)
-        .filter((token) => /^(?:rounded|ring|bg-)/.test(token));
-      if (frame.length > 0) return `photo has a frame: ${frame.join(" ")}`;
+      const circle = html.match(
+        /<div class="([^"]*)"><img\b[^>]*alt="[^"]*profile picture"/
+      )?.[1];
+      if (!circle) return "the photo has no wrapper";
+      const tokens = new Set(circle.split(/\s+/));
+      const missing = ["size-32", "rounded-full", "overflow-hidden", "bg-muted"].filter(
+        (token) => !tokens.has(token)
+      );
+      if (missing.length > 0) return `the circle lacks ${missing.join(", ")}`;
     },
   ],
   [
@@ -937,7 +941,10 @@ const checks = [
       const widths = candidates.map((candidate) => Number(candidate.match(/[?&]w=(\d+)/)?.[1] ?? 0));
       const problems = [];
       if (!candidates.every((candidate) => /[?&]q=90\b/.test(candidate))) problems.push("quality is not 90");
-      if (!widths.some((width) => width >= 336)) problems.push(`largest size is ${Math.max(0, ...widths)}px, under 3x of 112`);
+      const shown = Number(img.match(/\bwidth="(\d+)"/)?.[1] ?? 0);
+      if (!widths.some((width) => width >= 3 * shown)) {
+        problems.push(`largest size is ${Math.max(0, ...widths)}px, under 3x of ${shown}`);
+      }
       if (problems.length > 0) return problems.join("; ");
     },
   ],
