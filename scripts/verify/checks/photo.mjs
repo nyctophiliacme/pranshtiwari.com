@@ -1,6 +1,14 @@
 // The photo: a clean, transparent cutout, served sharp.
 import { inflateSync } from "node:zlib";
-import { avatarBytes, decode, html, pngChunks } from "../site.mjs";
+import {
+  avatarBytes,
+  decode,
+  html,
+  jsonLdScripts,
+  pngChunks,
+  RESUME_DATA,
+  read,
+} from "../site.mjs";
 
 export default [
   [
@@ -63,6 +71,44 @@ export default [
         problems.push(
           `largest size is ${Math.max(0, ...widths)}px, under 3x of ${shown}`
         );
+      }
+      if (problems.length > 0) return problems.join("; ");
+    },
+  ],
+  [
+    "Google's preferred image is the photo on the dark circle tint",
+    () => {
+      const expected = new URL("/photo.png", RESUME_DATA.siteUrl).href;
+      const page = jsonLdScripts
+        .map((json) => JSON.parse(json))
+        .find((node) => node["@type"] === "ProfilePage");
+      const problems = [];
+      if (page?.primaryImageOfPage !== expected) {
+        problems.push(`primaryImageOfPage is ${page?.primaryImageOfPage}`);
+      }
+      if (page?.mainEntity?.image !== expected) {
+        problems.push(`the Person's image is ${page?.mainEntity?.image}`);
+      }
+      const bytes = read("/photo.png");
+      if (!bytes) return [...problems, "/photo.png is not served"].join("; ");
+      const chunks = pngChunks(bytes);
+      const header = chunks.find(({ type }) => type === "IHDR")?.data;
+      if (!header) return [...problems, "/photo.png is not a PNG"].join("; ");
+      const [width, height] = [header.readUInt32BE(0), header.readUInt32BE(4)];
+      if (width !== height || width < 800) {
+        problems.push(`/photo.png is ${width}x${height}, not a square of 800+`);
+      }
+      const [depth, colorType] = header.subarray(8, 10);
+      const pixels = inflateSync(
+        Buffer.concat(
+          chunks.filter(({ type }) => type === "IDAT").map(({ data }) => data)
+        )
+      );
+      // Byte 0 is the row's filter type; the first pixel of row 0 is stored as is.
+      const corner = [...pixels.subarray(1, colorType === 6 ? 5 : 4)];
+      const tint = [0x17, 0x16, 0x14, 0xff].slice(0, corner.length);
+      if (depth !== 8 || corner.join() !== tint.join()) {
+        problems.push(`/photo.png corner is ${corner}, not the tint ${tint}`);
       }
       if (problems.length > 0) return problems.join("; ");
     },

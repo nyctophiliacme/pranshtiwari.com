@@ -5,7 +5,6 @@ export function generateResumeStructuredData() {
   const {
     name,
     about,
-    avatar,
     siteUrl,
     personalWebsiteUrl,
     contact,
@@ -14,6 +13,9 @@ export function generateResumeStructuredData() {
     skills,
   } = RESUME_DATA;
   const currentRole = getCurrentRole(work);
+  // The photo on a dark tile (src/app/photo.png), as Google's preferred
+  // thumbnail for the page.
+  const photo = new URL("/photo.png", siteUrl).href;
 
   return {
     "@context": "https://schema.org",
@@ -21,12 +23,13 @@ export function generateResumeStructuredData() {
     name: `${name} - Professional Resume`,
     description: `Professional resume and portfolio of ${name}, ${about}`,
     url: siteUrl,
+    primaryImageOfPage: photo,
     mainEntity: {
       "@type": "Person",
       name,
       description: about,
       url: siteUrl,
-      image: new URL(avatar.src, siteUrl).href,
+      image: photo,
       sameAs: [
         ...(personalWebsiteUrl ? [personalWebsiteUrl] : []),
         ...contact.social.map(({ url }) => url),
