@@ -41,8 +41,13 @@ export const RESUME_DATA: ResumeData = {
   work: [
     {
       company: "Miro",
-      link: "https://miro.com",
-      badges: ["Java", "Kotlin", "gRPC", "AWS", "DynamoDB", "Kubernetes"],
+      link: "https://www.linkedin.com/company/mirohq/",
+      badges: [
+        "Java",
+        "Kotlin",
+        "Cross-team leadership",
+        "AI-native engineering",
+      ],
       roles: [
         {
           title: "Senior Software Engineer",
@@ -54,7 +59,7 @@ export const RESUME_DATA: ResumeData = {
           highlights: [
             {
               lead: "Retired PHP at Miro.",
-              text: `Migrated 50+ endpoints, handling about a million requests a month, out of a legacy PHP service into their right homes across the platform. With no PHP expertise in-house, this significantly cut on-call load and operational risk. Because that service only ran in Europe, it also made Miro Help Center, Community and several other features available to customers in every region ([blog](${BLOG.sunsettingPhp})).`,
+              text: `Migrated 50+ endpoints, handling about a million requests a month, out of a legacy PHP service into their right homes across the platform. With no PHP expertise in-house, this significantly cut on-call load and operational risk. Because that service only ran in Europe, it also made Miro Help Center, Community and several other features available to customers in every region.`,
             },
             {
               lead: "Unlocked critical features on embedded Miro boards.",
@@ -70,7 +75,7 @@ export const RESUME_DATA: ResumeData = {
             },
             {
               lead: "Operational excellence.",
-              text: `Cleaned up 65 million+ dormant records from our user data store ([blog](${BLOG.simulateBeforeDelete})) and also made it reliable under heavy traffic by redesigning how our DAX cluster is set up. Proposed and cut cloud costs by $50K a year, largely by moving non-production environments to smaller instances. Recognized as an outstanding engineer for rapidly resolving a major company-wide outage.`,
+              text: `Cleaned up 65 million+ dormant records from our user data store and also made it reliable under heavy traffic by redesigning how our DAX cluster is set up. Proposed and cut cloud costs by $50K a year, largely by moving non-production environments to smaller instances. Recognized as an outstanding engineer for rapidly resolving a major company-wide outage.`,
             },
             {
               lead: "Beyond the code.",
@@ -81,12 +86,12 @@ export const RESUME_DATA: ResumeData = {
       ],
     },
     {
-      company: "Amazon, AWS",
-      link: "https://www.amazon.com",
+      company: "Amazon",
+      link: "https://www.linkedin.com/company/amazon/",
       badges: ["Java", "Scala", "Spark", "AWS", "React"],
       roles: [
         {
-          title: "Software Development Engineer II",
+          title: "Software Development Engineer II · AWS Billing",
           location: "Berlin, Germany",
           start: "Nov 2021",
           end: "Jun 2023",
@@ -108,7 +113,7 @@ export const RESUME_DATA: ResumeData = {
           ],
         },
         {
-          title: "Software Development Engineer II",
+          title: "Software Development Engineer II · Amazon Business",
           location: "Hyderabad, India",
           start: "Jul 2020",
           end: "Oct 2021",
@@ -130,7 +135,7 @@ export const RESUME_DATA: ResumeData = {
           ],
         },
         {
-          title: "Software Development Engineer I",
+          title: "Software Development Engineer I · Amazon Business",
           location: "Hyderabad, India",
           start: "Mar 2019",
           end: "Jun 2020",
@@ -155,7 +160,8 @@ export const RESUME_DATA: ResumeData = {
     },
     {
       company: "Toppr",
-      badges: ["Node.js", "Socket.io", "Redis", "Kubernetes", "AWS Lambda"],
+      link: "https://www.linkedin.com/company/toppr-com/",
+      badges: ["Node.js", "Socket.io", "Redis", "Kubernetes"],
       roles: [
         {
           title: "Backend Engineer",
@@ -187,7 +193,7 @@ export const RESUME_DATA: ResumeData = {
     },
     {
       company: "Oracle",
-      link: "https://www.oracle.com",
+      link: "https://www.linkedin.com/company/oracle/",
       badges: ["Java", "Oracle ADF", "Oracle JET", "Oracle Database"],
       roles: [
         {

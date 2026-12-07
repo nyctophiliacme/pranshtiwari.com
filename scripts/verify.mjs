@@ -395,12 +395,11 @@ const checks = [
         ]),
       ];
       const wrong = entries.flatMap(([article, name, tags]) => {
-        const found =
-          article.match(/aria-label="Technologies used"/g)?.length ?? 0;
+        const found = article.match(/aria-label="(?:Skills|Technologies used)"/g)?.length ?? 0;
         const expected = tags.length > 0 ? 1 : 0;
         return found === expected
           ? []
-          : `${name} has ${found} "Technologies used" lists, expected ${expected}`;
+          : `${name} has ${found} tag lists, expected ${expected}`;
       });
       if (wrong.length > 0) return wrong.join("; ");
     },
@@ -409,10 +408,8 @@ const checks = [
     "tag separators keep the dot on the tag's line",
     () => {
       const tagLists = {
-        "Technologies used": [
-          ...RESUME_DATA.work.map(({ badges }) => badges),
-          ...RESUME_DATA.projects.map(({ techStack }) => techStack),
-        ],
+        Skills: RESUME_DATA.work.map(({ badges }) => badges),
+        "Technologies used": RESUME_DATA.projects.map(({ techStack }) => techStack),
       };
       const problems = [];
       for (const [label, tagSets] of Object.entries(tagLists)) {
@@ -957,6 +954,48 @@ const checks = [
           .map((digits) => `${file}: ${digits.slice(0, 2)}…(${digits.length} digits)`);
       });
       if (found.length > 0) return found.join("; ");
+    },
+  ],
+  [
+    "no experience point links to a post the Writing section lists",
+    () => {
+      const posts = new Set(RESUME_DATA.blog.map(({ url }) => url));
+      const repeated = inlineLinks().filter(({ url }) => posts.has(url));
+      if (repeated.length > 0) {
+        return repeated.map(({ url }) => url).join(", ");
+      }
+    },
+  ],
+  [
+    "every company links to its LinkedIn page",
+    () => {
+      const problems = articles("work").flatMap((article, index) => {
+        const { company, link } = RESUME_DATA.work[index];
+        if (!/^https:\/\/www\.linkedin\.com\/company\/[a-z0-9-]+\/$/.test(link ?? "")) {
+          return `${company}: ${link ?? "no link"}`;
+        }
+        const label = `aria-label="${company} on LinkedIn"`;
+        return article.includes(label) ? [] : `${company}: no ${label}`;
+      });
+      if (problems.length > 0) return problems.join("; ");
+    },
+  ],
+  [
+    "JSON-LD gives the employer's LinkedIn page as sameAs, not as its website",
+    () => {
+      const person = jsonLdScripts
+        .map((json) => JSON.parse(json))
+        .map((data) => data.mainEntity ?? data)
+        .find((node) => node["@type"] === "Person");
+      const employer = person?.worksFor;
+      if (!employer) return "no worksFor";
+      if (employer.url !== undefined) return `url is ${employer.url}`;
+      const current = RESUME_DATA.work.find(({ roles }) =>
+        roles.some(({ end }) => end === null)
+      );
+      if (employer.sameAs !== current?.link) {
+        return `sameAs is ${employer.sameAs}, expected ${current?.link}`;
+      }
     },
   ],
 ];
