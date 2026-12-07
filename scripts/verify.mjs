@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import module, { createRequire } from "node:module";
 import { createServer } from "node:net";
+import { inflateSync } from "node:zlib";
 import { setTimeout as sleep } from "node:timers/promises";
 
 if (!module.registerHooks) {
@@ -120,6 +121,23 @@ const fetchBuiltSite = async () => {
 };
 const pages = await fetchBuiltSite();
 const read = (route) => pages[route];
+const avatarBytes = () => {
+  const file = ["avatar.png", "avatar.jpg"].find((name) =>
+    existsSync(new URL(`../src/data/${name}`, import.meta.url))
+  );
+  return readFileSync(new URL(`../src/data/${file}`, import.meta.url));
+};
+const pngChunks = (bytes) => {
+  if (bytes.readUInt32BE(0) !== 0x89504e47) return [];
+  const chunks = [];
+  for (let i = 8; i + 8 <= bytes.length; ) {
+    const length = bytes.readUInt32BE(i);
+    const type = bytes.toString("latin1", i + 4, i + 8);
+    chunks.push({ type, data: bytes.subarray(i + 8, i + 8 + length) });
+    i += 12 + length;
+  }
+  return chunks;
+};
 const stylesheets = Object.entries(pages)
   .filter(([route]) => route.endsWith(".css"))
   .map(([, css]) => css);
@@ -879,20 +897,48 @@ const checks = [
     },
   ],
   [
-    "the avatar carries no EXIF, XMP or IPTC metadata",
+    "the avatar carries no EXIF, XMP or text metadata",
     () => {
-      const bytes = readFileSync(
-        new URL("../src/data/avatar.jpg", import.meta.url)
-      );
-      const found = [];
-      for (let i = 2; i + 4 <= bytes.length && bytes[i] === 0xff; ) {
-        const marker = bytes[i + 1];
-        if (marker === 0xda) break;
-        if (marker === 0xe1) found.push("APP1 (EXIF/XMP)");
-        if (marker === 0xed) found.push("APP13 (IPTC)");
-        i += 2 + bytes.readUInt16BE(i + 2);
-      }
+      const found = pngChunks(avatarBytes())
+        .map(({ type }) => type)
+        .filter((type) => ["eXIf", "tEXt", "iTXt", "zTXt"].includes(type));
       if (found.length > 0) return `found ${found.join(", ")}`;
+    },
+  ],
+  [
+    "the photo is a transparent cutout with no frame behind it",
+    () => {
+      const bytes = avatarBytes();
+      const chunks = pngChunks(bytes);
+      const header = chunks.find(({ type }) => type === "IHDR")?.data;
+      if (!header) return "avatar is not a PNG";
+      const [depth, colorType, , , interlace] = header.subarray(8, 13);
+      if (depth !== 8 || colorType !== 6 || interlace !== 0) {
+        return `avatar is not 8-bit RGBA (depth ${depth}, color type ${colorType})`;
+      }
+      const pixels = inflateSync(
+        Buffer.concat(chunks.filter(({ type }) => type === "IDAT").map(({ data }) => data))
+      );
+      // Row 0, pixel 0: every PNG filter leaves the first pixel of the first row as is.
+      if (pixels[4] !== 0) return `top-left corner alpha is ${pixels[4]}, not transparent`;
+      const img = html.match(/<img\b[^>]*alt="[^"]*profile picture"[^>]*>/)?.[0] ?? "";
+      const frame = (img.match(/class="([^"]*)"/)?.[1] ?? "")
+        .split(/\s+/)
+        .filter((token) => /^(?:rounded|ring|bg-)/.test(token));
+      if (frame.length > 0) return `photo has a frame: ${frame.join(" ")}`;
+    },
+  ],
+  [
+    "the photo is served sharp on high-density screens",
+    () => {
+      const img = html.match(/<img\b[^>]*alt="[^"]*profile picture"[^>]*>/)?.[0] ?? "";
+      const srcset = decode(img.match(/srcSet="([^"]*)"/)?.[1] ?? "");
+      const candidates = srcset.split(", ").filter(Boolean);
+      const widths = candidates.map((candidate) => Number(candidate.match(/[?&]w=(\d+)/)?.[1] ?? 0));
+      const problems = [];
+      if (!candidates.every((candidate) => /[?&]q=90\b/.test(candidate))) problems.push("quality is not 90");
+      if (!widths.some((width) => width >= 336)) problems.push(`largest size is ${Math.max(0, ...widths)}px, under 3x of 112`);
+      if (problems.length > 0) return problems.join("; ");
     },
   ],
   [

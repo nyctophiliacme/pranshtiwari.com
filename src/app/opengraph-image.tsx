@@ -89,7 +89,6 @@ export default async function Image() {
           style={{
             width: "150px",
             height: "150px",
-            borderRadius: "10%",
             marginBottom: "2rem",
           }}
         />

@@ -1,5 +1,5 @@
 import type { ResumeData } from "@/lib/types";
-import avatar from "./avatar.jpg";
+import avatar from "./avatar.png";
 
 const BLOG = {
   sunsettingPhp:

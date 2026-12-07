@@ -8,7 +8,7 @@ All content lives in [`src/data/resume-data.ts`](src/data/resume-data.ts). Each 
 
 - Bullets take an optional bold `lead` and a `text`; write links inline as `[label](https://url)`.
 - A company with several roles lists them newest first under `roles`.
-- The photo is `src/data/avatar.jpg`. Strip camera metadata before committing; `pnpm verify` fails otherwise.
+- The photo is `src/data/avatar.png`, a cutout with a transparent background so it sits on the light or dark page. Strip camera metadata before committing; `pnpm verify` fails otherwise.
 
 ## Development
 

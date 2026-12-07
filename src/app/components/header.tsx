@@ -136,11 +136,13 @@ export function Header() {
       </div>
 
       <Image
-        className="size-28 shrink-0 rounded-xl bg-muted object-cover ring-1 ring-muted"
+        className="size-28 shrink-0 object-cover"
         src={RESUME_DATA.avatar}
         alt={`${RESUME_DATA.name}'s profile picture`}
         width={112}
         height={112}
+        sizes="112px"
+        quality={90}
         preload={true}
       />
     </header>
