@@ -102,6 +102,16 @@ const fetchBuiltSite = async () => {
       }
       pages[route] = await response.text();
     }
+    const styles = pages["/"].matchAll(
+      /<link rel="stylesheet" href="(\/_next\/[^"]+\.css)"/g
+    );
+    for (const [, href] of styles) {
+      const response = await get(href);
+      if (response.status !== 200) {
+        throw new Error(`${href} returned ${response.status}`);
+      }
+      pages[href] = await response.text();
+    }
     return pages;
   } finally {
     server.kill();
@@ -110,6 +120,9 @@ const fetchBuiltSite = async () => {
 };
 const pages = await fetchBuiltSite();
 const read = (route) => pages[route];
+const stylesheets = Object.entries(pages)
+  .filter(([route]) => route.endsWith(".css"))
+  .map(([, css]) => css);
 
 const html = read("/");
 const sources = readdirSync(new URL("../src", import.meta.url), {
@@ -1070,6 +1083,60 @@ const checks = [
       if (employer.sameAs !== current?.link) {
         return `sameAs is ${employer.sameAs}, expected ${current?.link}`;
       }
+    },
+  ],
+  [
+    "the device theme applies until the visitor picks one",
+    () => {
+      const head = html.slice(0, html.indexOf("<body"));
+      if (/<html\b[^>]*data-theme/.test(html)) return "<html> ships a data-theme";
+      const scripts = [...head.matchAll(/<script\b[^>]*>(.*?)<\/script>/gs)].map(
+        ([, code]) => code
+      );
+      if (!scripts.some((code) => /localStorage\.getItem\("theme"\)/.test(code) && /dataset\.theme/.test(code))) {
+        return "no <head> script applies the saved theme before the page paints";
+      }
+    },
+  ],
+  [
+    "dark styles apply on screen only, from the device setting or the visitor's choice",
+    () => {
+      const css = stylesheets.join("\n");
+      if (!css) return "the page links no stylesheet";
+      const blocks = [];
+      for (const match of css.matchAll(/@media([^{]*)\{/g)) {
+        let depth = 1;
+        let end = match.index + match[0].length;
+        while (depth > 0 && end < css.length) {
+          if (css[end] === "{") depth++;
+          if (css[end] === "}") depth--;
+          end++;
+        }
+        blocks.push({ query: match[1].replace(/\s+/g, ""), body: css.slice(match.index, end), start: match.index, end });
+      }
+      const screen = blocks.filter(({ query }) => query.startsWith("screen"));
+      const problems = [];
+      if (!screen.some(({ query, body }) => query.includes("prefers-color-scheme:dark") && /:root:not\(\[data-theme=["']?light["']?\]\)/.test(body))) {
+        problems.push("no device-dark rule that yields to a light choice");
+      }
+      if (!screen.some(({ body }) => /:root\[data-theme=["']?dark["']?\]/.test(body))) {
+        problems.push("no rule for a dark choice");
+      }
+      const outside = [...css.matchAll(/data-theme/g)].filter(
+        ({ index }) => !screen.some(({ start, end }) => index > start && index < end)
+      );
+      if (outside.length > 0) problems.push(`${outside.length} theme rules outside @media screen`);
+      if (problems.length > 0) return problems.join("; ");
+    },
+  ],
+  [
+    "the header has a dark-mode switch that doesn't print",
+    () => {
+      const header = html.match(/<header\b.*?<\/header>/s)?.[0] ?? "";
+      const button = header.match(/<button\b[^>]*aria-label="Dark mode"[^>]*>/)?.[0];
+      if (!button) return 'no "Dark mode" button in the header';
+      if (!/type="button"/.test(button)) return "the button has no type";
+      if (!/\bprint:hidden\b/.test(button)) return "the button prints";
     },
   ],
 ];

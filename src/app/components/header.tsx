@@ -4,6 +4,7 @@ import type React from "react";
 import { GitHubIcon } from "@/components/icons/github-icon";
 import { LinkedInIcon } from "@/components/icons/linkedin-icon";
 import { StackOverflowIcon } from "@/components/icons/stackoverflow-icon";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { RESUME_DATA } from "@/data/resume-data";
 import {
   type ContactIcon,
@@ -72,13 +73,17 @@ interface ContactLinksProps {
 
 function ContactButtons({ links }: ContactLinksProps) {
   return (
-    <ul className="flex gap-x-1 pt-1 print:hidden" aria-label="Contact links">
-      {links.map(({ href, label, icon }) => (
-        <li key={label}>
-          <SocialButton href={href} iconType={icon} label={label} />
-        </li>
-      ))}
-    </ul>
+    <div className="flex items-center gap-x-1 pt-1 print:hidden">
+      <ul className="flex gap-x-1" aria-label="Contact links">
+        {links.map(({ href, label, icon }) => (
+          <li key={label}>
+            <SocialButton href={href} iconType={icon} label={label} />
+          </li>
+        ))}
+      </ul>
+      <span className="mx-1 h-4 w-px bg-border" aria-hidden="true" />
+      <ThemeToggle />
+    </div>
   );
 }
 
