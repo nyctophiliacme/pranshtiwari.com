@@ -5,6 +5,7 @@ import { Command } from "cmdk";
 import { Search, X } from "lucide-react";
 import { useRef } from "react";
 import { flushSync } from "react-dom";
+import { toggleTheme, useTheme } from "@/components/theme-toggle";
 import type { ContactLink } from "@/lib/resume";
 
 export interface CommandMenuDialogProps {
@@ -25,6 +26,7 @@ export const CommandMenuDialog = ({
   setOpen,
 }: CommandMenuDialogProps) => {
   const returnFocus = useRef<Element | null>(null);
+  const theme = useTheme();
 
   const unmountThenPrint = () => {
     flushSync(() => setOpen(null));
@@ -69,6 +71,16 @@ export const CommandMenuDialog = ({
                   onSelect={unmountThenPrint}
                 >
                   Print
+                </Command.Item>
+                <Command.Item
+                  className={itemClassName}
+                  keywords={["theme", "appearance", "light", "dark"]}
+                  onSelect={() => {
+                    toggleTheme();
+                    setOpen(false);
+                  }}
+                >
+                  Switch to {theme === "dark" ? "light" : "dark"} mode
                 </Command.Item>
               </Command.Group>
               <Command.Group heading="Links" className={groupClassName}>

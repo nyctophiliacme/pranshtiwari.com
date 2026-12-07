@@ -15,8 +15,22 @@
     color-scheme: light;
   }
 
+  /* Dark on screen only, so print stays light. The device setting decides
+     until the visitor picks a theme, which sets data-theme on <html>. */
   @media screen and (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
+      --bg: 15.5% 0.004 70;
+      --ink: 94% 0.004 80;
+      --body: 76% 0.004 80;
+      --faint: 60% 0.004 80;
+      --rule: 27% 0.004 70;
+      --wash: 20% 0.004 70;
+      color-scheme: dark;
+    }
+  }
+
+  @media screen {
+    :root[data-theme="dark"] {
       --bg: 15.5% 0.004 70;
       --ink: 94% 0.004 80;
       --body: 76% 0.004 80;
