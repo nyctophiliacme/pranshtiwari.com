@@ -38,7 +38,7 @@ function ProjectItem({ project }: ProjectItemProps) {
 
   return (
     <>
-      <h3 className="font-sans text-[15px] font-semibold leading-snug print:text-[12px] print:leading-none">
+      <h3 className="font-sans text-base font-semibold leading-snug print:text-[12px] print:leading-none">
         <ProjectLink title={title} link={link} />
       </h3>
       {link && (
@@ -49,7 +49,7 @@ function ProjectItem({ project }: ProjectItemProps) {
           {displayUrl(link)}
         </a>
       )}
-      <p className="mt-1 text-pretty text-xs text-body print:mt-0.5 print:text-[10px] print:leading-tight">
+      <p className="mt-1 text-pretty text-[13px] text-body print:mt-0.5 print:text-[10px] print:leading-tight">
         {description}
       </p>
       <TagList

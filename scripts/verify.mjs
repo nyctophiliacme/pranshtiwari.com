@@ -1139,6 +1139,40 @@ const checks = [
       if (!/\bprint:hidden\b/.test(button)) return "the button prints";
     },
   ],
+  [
+    "on screen, body text is 13px or larger and section headings 20px",
+    () => {
+      const PX = { xs: 12, sm: 14, base: 16, lg: 18, xl: 20 };
+      const screenSizes = (fragment) =>
+        [...fragment.matchAll(/class="([^"]*)"/g)].flatMap(([, classes]) =>
+          classes
+            .split(/\s+/)
+            .map((token) => token.match(/^text-(?:(xs|sm|base|lg|xl)|\[(\d+)px\])$/))
+            .filter(Boolean)
+            .map(([token, named, px]) => [token, named ? PX[named] : Number(px)])
+        );
+      const problems = [];
+      for (const key of ["summary", "work", "blog", "education"]) {
+        const small = screenSizes(sections.get(SECTION_TITLES[key]) ?? "")
+          .filter(([, px]) => px < 13)
+          .map(([token]) => token);
+        if (small.length > 0) problems.push(`${SECTION_TITLES[key]}: ${[...new Set(small)].join(", ")}`);
+      }
+      const headings = [...html.matchAll(/<h2\b[^>]*>/g)].map(([tag]) => tag);
+      const small = headings.filter((tag) => !screenSizes(tag).some(([, px]) => px >= 20));
+      if (small.length > 0) problems.push(`${small.length} section headings under 20px`);
+      if (problems.length > 0) return problems.join("; ");
+    },
+  ],
+  [
+    "the command-menu hint shows the shortcut without a plus",
+    () => {
+      const hint = html.match(/<p\b[^>]*>Press.*?<\/p>/s)?.[0];
+      if (!hint) return "no hint";
+      if (/\+J/.test(hint)) return "hint shows +J";
+      if (!/>J</.test(hint) && !/\bJ<\/kbd>/.test(hint)) return "hint lacks J";
+    },
+  ],
 ];
 
 let failures = 0;

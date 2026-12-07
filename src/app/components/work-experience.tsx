@@ -36,7 +36,7 @@ interface RoleTitleProps {
 
 function RoleTitle({ role }: RoleTitleProps) {
   return (
-    <h4 className="text-sm leading-snug text-body print:text-[12px] print:leading-tight">
+    <h4 className="text-[15px] leading-snug text-body print:text-[12px] print:leading-tight">
       {role.title}
       <span className="whitespace-nowrap text-muted-foreground">
         {" "}
@@ -52,7 +52,7 @@ interface RoleDetailsProps {
 
 function RoleDetails({ role }: RoleDetailsProps) {
   return (
-    <div className="mt-1.5 text-pretty text-xs leading-relaxed text-body print:mt-0.5 print:text-[10px] print:leading-tight">
+    <div className="mt-1.5 text-pretty text-[13px] leading-relaxed text-body print:mt-0.5 print:text-[10px] print:leading-tight">
       {role.description && (
         <p className="italic">
           <InlineText text={role.description} />
@@ -76,7 +76,7 @@ function WorkExperienceItem({ work }: WorkExperienceItemProps) {
     <>
       <div className="space-y-1 print:space-y-0.5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-          <h3 className="font-sans text-[15px] font-semibold leading-snug print:text-[12px] print:leading-none">
+          <h3 className="font-sans text-base font-semibold leading-snug print:text-[12px] print:leading-none">
             <CompanyLink company={company} link={link} />
           </h3>
           <DateRange

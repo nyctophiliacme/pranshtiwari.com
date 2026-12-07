@@ -15,7 +15,7 @@ function EducationItem({ education }: EducationItemProps) {
   return (
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-        <h3 className="font-sans text-[15px] font-semibold leading-snug print:text-[12px] print:leading-none">
+        <h3 className="font-sans text-base font-semibold leading-snug print:text-[12px] print:leading-none">
           {link ? (
             <a
               className="hover:underline"
@@ -39,10 +39,10 @@ function EducationItem({ education }: EducationItemProps) {
           )}
         </div>
       </div>
-      <div className="mt-1 text-sm text-body print:mt-0.5 print:text-[12px] print:leading-tight">
+      <div className="mt-1 text-[15px] text-body print:mt-0.5 print:text-[12px] print:leading-tight">
         {degree}
       </div>
-      <div className="text-pretty text-xs leading-relaxed text-body print:text-[10px] print:leading-tight">
+      <div className="text-pretty text-[13px] leading-relaxed text-body print:text-[10px] print:leading-tight">
         <HighlightList highlights={highlights} />
       </div>
     </>
