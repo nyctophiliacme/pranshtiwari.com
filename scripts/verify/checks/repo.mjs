@@ -150,4 +150,47 @@ export default [
       if (found.length > 0) return found.join("; ");
     },
   ],
+  [
+    "CLAUDE.md points to AGENTS.md, and every path and pnpm script the docs name exists",
+    () => {
+      const docs = ["README.md", "AGENTS.md", "CLAUDE.md"];
+      const missing = docs.filter((doc) => !existsSync(repoFile(doc)));
+      if (missing.length > 0) return `missing ${missing.join(", ")}`;
+      const [readme, agents, claude] = docs.map((doc) =>
+        readFileSync(repoFile(doc), "utf8")
+      );
+      if (!claude.includes("@AGENTS.md")) {
+        return "CLAUDE.md does not import AGENTS.md";
+      }
+      const scripts = JSON.parse(
+        readFileSync(repoFile("package.json"), "utf8")
+      ).scripts;
+      const builtIn = new Set(["install", "add", "remove", "exec", "dlx"]);
+      const problems = [];
+      for (const [doc, content] of [
+        ["README.md", readme],
+        ["AGENTS.md", agents],
+      ]) {
+        // Paths in code spans, and link targets in the prose around them.
+        const prose = content
+          .replace(/```[\s\S]*?```/g, "")
+          .replace(/`[^`\n]*`/g, "");
+        const paths = [
+          ...content.matchAll(
+            /`((?:src|scripts|\.github|public)\/[^`\s*<>{}]*)`/g
+          ),
+          ...prose.matchAll(/\]\(((?!https?:|#)[^)\s]+)\)/g),
+        ].map(([, path]) => path);
+        for (const path of new Set(paths)) {
+          if (!existsSync(repoFile(path))) problems.push(`${doc}: ${path}`);
+        }
+        for (const [, script] of content.matchAll(/\bpnpm ([a-z][\w:-]*)/g)) {
+          if (!builtIn.has(script) && !(script in scripts)) {
+            problems.push(`${doc}: pnpm ${script}`);
+          }
+        }
+      }
+      if (problems.length > 0) return `not found: ${problems.join(", ")}`;
+    },
+  ],
 ];
