@@ -48,16 +48,20 @@ async function readAvatar() {
   return `data:${type};base64,${bytes.toString("base64")}`;
 }
 
-const readGeist = (file: string) =>
+// Satori reads TTF, OTF and WOFF, not WOFF2.
+const readInter = (weight: number) =>
   readFile(
-    join(process.cwd(), "node_modules/geist/dist/fonts/geist-sans", file)
+    join(
+      process.cwd(),
+      `node_modules/@fontsource/inter/files/inter-latin-${weight}-normal.woff`
+    )
   );
 
 export default async function Image() {
-  const [avatar, geistRegular, geistBold] = await Promise.all([
+  const [avatar, interRegular, interBold] = await Promise.all([
     readAvatar(),
-    readGeist("Geist-Regular.ttf"),
-    readGeist("Geist-Bold.ttf"),
+    readInter(400),
+    readInter(700),
   ]);
   const currentRole = getCurrentRole(RESUME_DATA.work);
   // The role line already names the title, so the tagline drops it.
@@ -75,7 +79,7 @@ export default async function Image() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        fontFamily: "Geist",
+        fontFamily: "Inter",
       }}
     >
       <div
@@ -146,8 +150,8 @@ export default async function Image() {
     {
       ...size,
       fonts: [
-        { name: "Geist", data: geistRegular, weight: 400, style: "normal" },
-        { name: "Geist", data: geistBold, weight: 700, style: "normal" },
+        { name: "Inter", data: interRegular, weight: 400, style: "normal" },
+        { name: "Inter", data: interBold, weight: 700, style: "normal" },
       ],
     }
   );

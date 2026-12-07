@@ -1,12 +1,20 @@
 import { GeistMono } from "geist/font/mono";
-import { GeistSans } from "geist/font/sans";
 import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
 
 import "./globals.css";
 import type React from "react";
 import { RESUME_DATA } from "@/data/resume-data";
 import { getPageTitle } from "@/lib/resume";
 import { THEME_COLORS, THEME_SCRIPT } from "@/lib/theme";
+
+// Inter for the name and headings: Geist Sans draws the i's dot level with
+// the T's bar, so "Tiwari" read as joined at bold weight.
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-inter",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(RESUME_DATA.siteUrl),
@@ -65,7 +73,7 @@ export default function RootLayout({
     // The head script sets data-theme before React hydrates.
     <html
       lang="en"
-      className={`${GeistSans.variable} ${GeistMono.variable}`}
+      className={`${inter.variable} ${GeistMono.variable}`}
       suppressHydrationWarning={true}
     >
       <head>
