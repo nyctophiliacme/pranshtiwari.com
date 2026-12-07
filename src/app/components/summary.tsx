@@ -1,18 +1,13 @@
+import { Section } from "@/components/ui/section";
 import { SECTION_TITLES } from "@/data/resume-data";
-import { Section } from "../../components/ui/section";
 
-interface AboutProps {
+interface SummaryProps {
   summary: string;
-  className?: string;
 }
 
-export function Summary({ summary, className }: AboutProps) {
+export function Summary({ summary }: SummaryProps) {
   return (
-    <Section
-      title={SECTION_TITLES.summary}
-      titleId="about-section"
-      className={className}
-    >
+    <Section title={SECTION_TITLES.summary} titleId="about-section">
       <div className="text-pretty text-[15px] text-body print:text-[12px] print:leading-tight">
         {summary}
       </div>

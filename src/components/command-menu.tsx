@@ -1,20 +1,22 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import * as React from "react";
+import { useEffect, useState } from "react";
 import type { CommandMenuDialogProps } from "./command-menu-dialog";
 
+// The dialog's code loads on first open, so it stays out of the first paint.
 const CommandMenuDialog = dynamic(() =>
   import("./command-menu-dialog").then((mod) => mod.CommandMenuDialog)
 );
 
-type Props = Pick<CommandMenuDialogProps, "links">;
+type CommandMenuProps = Pick<CommandMenuDialogProps, "links">;
 
-export const CommandMenu = ({ links }: Props) => {
-  const [open, setOpen] = React.useState<boolean | null>(null);
-  const [isMac, setIsMac] = React.useState(false);
+/** The ⌘J / Ctrl+J hint and shortcut. `open` is null until first opened. */
+export const CommandMenu = ({ links }: CommandMenuProps) => {
+  const [open, setOpen] = useState<boolean | null>(null);
+  const [isMac, setIsMac] = useState(false);
 
-  React.useEffect(() => {
+  useEffect(() => {
     setIsMac(window.navigator.userAgent.includes("Mac"));
 
     const down = (e: KeyboardEvent) => {

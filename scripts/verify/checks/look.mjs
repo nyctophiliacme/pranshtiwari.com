@@ -298,4 +298,24 @@ export default [
       if (problems.length > 0) return problems.join("; ");
     },
   ],
+  [
+    "the two dark palettes in globals.css match",
+    () => {
+      const [, css] = sources.find(([file]) => file === "app/globals.css");
+      const block = (selector) => {
+        const start = css.indexOf(`${selector} {`);
+        if (start === -1) throw new Error(`no ${selector} block`);
+        return css
+          .slice(start, css.indexOf("}", start))
+          .split("\n")
+          .slice(1)
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .join(" ");
+      };
+      const device = block(':root:not([data-theme="light"])');
+      const chosen = block(':root[data-theme="dark"]');
+      if (device !== chosen) return `device: ${device} / chosen: ${chosen}`;
+    },
+  ],
 ];

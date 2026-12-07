@@ -31,6 +31,11 @@ export function getCurrentRole(work: WorkEntry[]): CurrentRole | undefined {
   }
 }
 
+/** "Aug 2023 – Present": the en dash range used on the page, in text and in markdown. */
+export function formatDateRange(start: string, end: string | null): string {
+  return `${start} – ${end ?? "Present"}`;
+}
+
 /** The whole stay at a company: first role's start to latest role's end. */
 export function getEmploymentRange({ roles }: WorkEntry): {
   start: string;

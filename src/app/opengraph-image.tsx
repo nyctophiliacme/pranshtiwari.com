@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { RESUME_DATA } from "@/data/resume-data";
+import { loadInter } from "@/lib/og-fonts";
+import { PALETTE } from "@/lib/palette";
 import { getCurrentRole, getPageTitle } from "@/lib/resume";
 
 export const alt = getPageTitle(RESUME_DATA);
@@ -12,12 +14,7 @@ export const size = {
 
 export const contentType = "image/png";
 
-const colors = {
-  bg: "#fafaf8",
-  wash: "#f2f0ed",
-  ink: "#1a1815",
-  body: "#4a4744",
-};
+const colors = PALETTE.light;
 
 const avatarSignatures = {
   "image/jpeg": [0xff, 0xd8, 0xff],
@@ -48,20 +45,11 @@ async function readAvatar() {
   return `data:${type};base64,${bytes.toString("base64")}`;
 }
 
-// Satori reads TTF, OTF and WOFF, not WOFF2.
-const readInter = (weight: number) =>
-  readFile(
-    join(
-      process.cwd(),
-      `node_modules/@fontsource/inter/files/inter-latin-${weight}-normal.woff`
-    )
-  );
-
 export default async function Image() {
   const [avatar, interRegular, interBold] = await Promise.all([
     readAvatar(),
-    readInter(400),
-    readInter(700),
+    loadInter(400),
+    loadInter(700),
   ]);
   const currentRole = getCurrentRole(RESUME_DATA.work);
   // The role line already names the title, so the tagline drops it.
@@ -149,10 +137,7 @@ export default async function Image() {
     </div>,
     {
       ...size,
-      fonts: [
-        { name: "Inter", data: interRegular, weight: 400, style: "normal" },
-        { name: "Inter", data: interBold, weight: 700, style: "normal" },
-      ],
+      fonts: [interRegular, interBold],
     }
   );
 }

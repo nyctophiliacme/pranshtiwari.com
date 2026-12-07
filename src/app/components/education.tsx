@@ -1,5 +1,5 @@
 import { DateRange } from "@/components/ui/date-range";
-import { ExternalArrow } from "@/components/ui/external-arrow";
+import { ExternalLink } from "@/components/ui/external-link";
 import { HighlightList } from "@/components/ui/highlight-list";
 import { Section } from "@/components/ui/section";
 import { SECTION_TITLES } from "@/data/resume-data";
@@ -16,19 +16,7 @@ function EducationItem({ education }: EducationItemProps) {
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-x-2">
         <h3 className="font-sans text-base font-semibold leading-snug print:text-[12px] print:leading-none">
-          {link ? (
-            <a
-              className="hover:underline"
-              href={link}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {school}
-              <ExternalArrow />
-            </a>
-          ) : (
-            school
-          )}
+          <ExternalLink href={link}>{school}</ExternalLink>
         </h3>
         <div className="flex items-baseline gap-x-2">
           <DateRange start={start} end={end} label="Period" />

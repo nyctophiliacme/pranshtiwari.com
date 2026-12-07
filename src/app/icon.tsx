@@ -1,19 +1,12 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { loadInter } from "@/lib/og-fonts";
+import { PALETTE } from "@/lib/palette";
 
 export const size = { width: 64, height: 64 };
 export const contentType = "image/png";
 
 /** "PT" monogram; reads at 16px in a tab and 64px on high-DPI screens. */
 export default async function Icon() {
-  const interBold = await readFile(
-    join(
-      process.cwd(),
-      "node_modules/@fontsource/inter/files/inter-latin-700-normal.woff"
-    )
-  );
-
   return new ImageResponse(
     <div
       style={{
@@ -22,8 +15,8 @@ export default async function Icon() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#1a1815",
-        color: "#fafaf8",
+        background: PALETTE.light.ink,
+        color: PALETTE.light.bg,
         borderRadius: "14px",
         fontFamily: "Inter",
         fontSize: "34px",
@@ -33,9 +26,6 @@ export default async function Icon() {
     >
       PT
     </div>,
-    {
-      ...size,
-      fonts: [{ name: "Inter", data: interBold, weight: 700, style: "normal" }],
-    }
+    { ...size, fonts: [await loadInter(700)] }
   );
 }
