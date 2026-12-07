@@ -55,6 +55,8 @@ const ROUTES = [
   "/robots.txt",
   "/sitemap.xml",
 ];
+// Fetched as bytes; a missing one is null, so its check can say so.
+const IMAGES = ["/photo.png"];
 const freePort = () =>
   new Promise((resolve, reject) => {
     const probe = createServer()
@@ -100,6 +102,13 @@ const fetchBuiltSite = async () => {
         throw new Error(`${route} returned ${response.status}`);
       }
       pages[route] = await response.text();
+    }
+    for (const route of IMAGES) {
+      const response = await get(route);
+      pages[route] =
+        response.status === 200
+          ? Buffer.from(await response.arrayBuffer())
+          : null;
     }
     const styles = pages["/"].matchAll(
       /<link rel="stylesheet" href="(\/_next\/[^"]+\.css)"/g

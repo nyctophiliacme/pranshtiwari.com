@@ -1,6 +1,7 @@
 /**
  * Hex copies of the palette in `src/app/globals.css`, for places CSS can't
- * reach: the browser's theme-color, the social card and the favicon.
+ * reach: the browser's theme-color, the social card, the favicon and the
+ * search thumbnail (/photo.png).
  * Change a colour in globals.css and here together.
  */
 export const PALETTE = {
@@ -12,5 +13,6 @@ export const PALETTE = {
   },
   dark: {
     bg: "#0d0c0a",
+    wash: "#171614",
   },
 } as const;

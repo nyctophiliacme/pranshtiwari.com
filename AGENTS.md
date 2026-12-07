@@ -35,7 +35,8 @@ src/data/resume-data.ts   the content (typed by src/lib/types.ts)
         │        └─► src/lib/markdown.ts   → /index.md, /llms.txt
         │
         ├─► src/app/opengraph-image.tsx, src/app/icon.tsx   social card and favicon (drawn at build time)
-        └─► src/lib/structured-data.ts   JSON-LD for search engines
+        ├─► src/app/photo.png/route.tsx   the photo on a dark tile, Google's preferred thumbnail
+        └─► src/lib/structured-data.ts   JSON-LD for search engines (names /photo.png as the page image)
 ```
 
 - `next.config.js` serves `/index.txt` to `curl` and `/index.md` to requests that send `Accept: text/markdown`.
@@ -62,9 +63,9 @@ src/data/resume-data.ts   the content (typed by src/lib/types.ts)
 **Replace the photo.**
 1. Save the new photo as `src/data/avatar.png`: a transparent PNG cutout, about 800px square, with the head near the top.
 2. Strip its metadata; the check reads the PNG chunks and fails on EXIF or text.
-3. `src/app/components/header.tsx` sets the circle and how the cutout sits in it. `src/app/opengraph-image.tsx` does the same for the social card.
+3. `src/app/components/header.tsx` sets the circle and how the cutout sits in it. `src/app/opengraph-image.tsx` does the same for the social card. `src/app/photo.png/route.tsx` puts it on a dark tile for search results, since Google fills transparency with white.
 
-**Change a colour.** Edit the value in `src/app/globals.css`. Dark values appear twice there (device setting and visitor's choice); change both, which a check enforces. `src/lib/palette.ts` has hex copies of `bg`, `wash`, `ink`, `body` and the dark `bg`, used for the browser bar, the social card (including the photo circle) and the favicon. Update the copy whenever its colour changes.
+**Change a colour.** Edit the value in `src/app/globals.css`. Dark values appear twice there (device setting and visitor's choice); change both, which a check enforces. `src/lib/palette.ts` has hex copies of `bg`, `wash`, `ink`, `body` and the dark `bg` and `wash`, used for the browser bar, the social card (including the photo circle), the favicon and the search thumbnail. Update the copy whenever its colour changes.
 
 **Change the heading font.** Inter is named in six files; change them together:
 1. The `next/font` import and its CSS variable in `src/app/layout.tsx`.
