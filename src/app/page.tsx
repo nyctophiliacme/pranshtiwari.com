@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type React from "react";
 import { CommandMenu } from "@/components/command-menu";
 import { RESUME_DATA } from "@/data/resume-data";
@@ -43,6 +44,15 @@ export default function ResumePage() {
           {getSections(RESUME_DATA).map((key) => (
             <div key={key}>{content[key]}</div>
           ))}
+
+          <p className="text-sm text-body print:hidden">
+            Thanks for reading this far. If you need a break, I made a small
+            game:{" "}
+            <Link className="text-foreground underline" href="/play">
+              A Day in the Life of a Developer
+            </Link>
+            .
+          </p>
         </section>
 
         <CommandMenu links={commandMenuLinks} />

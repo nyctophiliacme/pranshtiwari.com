@@ -5,12 +5,21 @@
 // { skip: reason } when it can't run here (Vercel builds have no git history).
 import content from "./checks/content.mjs";
 import formats from "./checks/formats.mjs";
+import game from "./checks/game.mjs";
 import look from "./checks/look.mjs";
 import page from "./checks/page.mjs";
 import photo from "./checks/photo.mjs";
 import repo from "./checks/repo.mjs";
 
-const checks = [...page, ...content, ...formats, ...look, ...photo, ...repo];
+const checks = [
+  ...page,
+  ...content,
+  ...formats,
+  ...look,
+  ...photo,
+  ...game,
+  ...repo,
+];
 
 let failures = 0;
 let skipped = 0;

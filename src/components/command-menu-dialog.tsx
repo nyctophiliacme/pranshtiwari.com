@@ -3,6 +3,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { Command } from "cmdk";
 import { Search, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useRef } from "react";
 import { flushSync } from "react-dom";
 import { toggleTheme, useTheme } from "@/components/theme-toggle";
@@ -27,6 +28,7 @@ export const CommandMenuDialog = ({
 }: CommandMenuDialogProps) => {
   const returnFocus = useRef<Element | null>(null);
   const theme = useTheme();
+  const router = useRouter();
 
   const unmountThenPrint = () => {
     flushSync(() => setOpen(null));
@@ -81,6 +83,16 @@ export const CommandMenuDialog = ({
                   }}
                 >
                   Switch to {theme === "dark" ? "light" : "dark"} mode
+                </Command.Item>
+                <Command.Item
+                  className={itemClassName}
+                  keywords={["game", "play", "break", "decompress", "fun"]}
+                  onSelect={() => {
+                    setOpen(false);
+                    router.push("/play");
+                  }}
+                >
+                  Take a break: play a game
                 </Command.Item>
               </Command.Group>
               <Command.Group heading="Links" className={groupClassName}>

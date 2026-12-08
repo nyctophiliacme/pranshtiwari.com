@@ -1,6 +1,6 @@
 # Working on pranshtiwari.com
 
-A one-page resume site (Next.js 16, React 19, Tailwind 3, TypeScript), deployed on Vercel. Everything on it comes from one data file. Every other file decides how that data looks in one of four forms: the web page, plain text for `curl`, markdown, and the social card.
+A one-page resume site (Next.js 16, React 19, Tailwind 3, TypeScript), deployed on Vercel. Everything on it comes from one data file. Every other file decides how that data looks in one of four forms: the web page, plain text for `curl`, markdown, and the social card. A small game lives on `/play`, linked from the end of the resume and the command menu.
 
 Read this file before changing anything. The README covers the same ground in brief.
 
@@ -22,6 +22,7 @@ Read this file before changing anything. The README covers the same ground in br
 | `pnpm typecheck` | TypeScript, without a full build |
 | `pnpm build` | Production build |
 | `pnpm verify` | Starts the built site and runs every check against it. Needs `pnpm build` first and Node 22.15+ |
+| `pnpm balance` | Plays the game with simulated players and prints how far they get. Run it after changing the game's difficulty |
 
 ## How it fits together
 
@@ -37,6 +38,15 @@ src/data/resume-data.ts   the content (typed by src/lib/types.ts)
         ├─► src/app/opengraph-image.tsx, src/app/icon.tsx   social card and favicon (drawn at build time)
         ├─► src/app/photo.png/route.tsx   the photo on a dark tile, Google's preferred thumbnail
         └─► src/lib/structured-data.ts   JSON-LD for search engines (names /photo.png as the page image)
+
+src/app/play/   the game, "A Day in the Life of a Developer"
+        ├─ engine/config.ts    every tuning number: times, speeds, spacing, coffee
+        ├─ engine/hazards.ts   the obstacle labels, by time of day
+        ├─ engine/kinds.ts     each kind of obstacle: its size and height
+        ├─ engine/engine.ts    the rules: a run is plain data, step() moves it on
+        ├─ draw.ts             paints a run on the canvas, one painter per kind
+        ├─ sprites.ts          the runner as pixel maps
+        └─ game.tsx, page.tsx  the React shell (input, loop, end screens) and the page
 ```
 
 - `next.config.js` serves `/index.txt` to `curl` and `/index.md` to requests that send `Accept: text/markdown`.
@@ -50,6 +60,20 @@ src/data/resume-data.ts   the content (typed by src/lib/types.ts)
 - **Colours:** the palette lives in `src/app/globals.css` as OKLCH values. `tailwind.config.js` maps it to class names such as `bg-background`, `text-body` and `text-muted-foreground`. Use those classes; never hard-code colours in components.
 - **Dark mode:** it follows the device until the visitor toggles it. The choice is stored in `localStorage`, and `src/lib/theme.ts` applies it before the first paint. Dark styles are screen-only, so print is always light.
 - **Fonts:** Inter for the name and headings (`font-sans`), Geist Mono for everything else.
+
+### The game (`/play`)
+
+- **What it is:** an original endless runner, from 09:00 to the 08:00 on-call handover, about 2⅓ minutes.
+  - The day shift ends at 18:00 with a banner while the run carries on. On call is faster and denser.
+  - There is one INCIDENT at 04:00. A coffee on the road is a spare life.
+  - At 08:00 the road clears and the runner runs on briefly before the win screen invites a screenshot.
+- **How it's split:** the engine (`src/app/play/engine/`) knows nothing of the DOM.
+  - A run is plain data. `step(run, dt, world)` moves it on, and `draw.ts` paints it.
+  - `game.tsx` only wires the two to the canvas, the keyboard and touch, and shows the end screens.
+  - Because the engine is plain data, the checks play whole runs in Node, and `pnpm balance` copies a run with `structuredClone` to look ahead.
+- **Fairness is built in:** a new obstacle waits until the road behind the last one is a full jump plus `landingRoom` long, so there is always time to land and jump again. A check plays twelve seeded runs to hold that, and that no label repeats.
+- **Input:** keys, clicks and taps all act on press. A downward swipe ducks. Jump keys and taps don't restart for a moment after a crash, so the end screen is seen.
+- **Out of search:** `/play` is `noindex` and isn't in the sitemap. The resume's closing line links to it, and is hidden in print. The text and markdown versions leave it out.
 
 ## Common changes
 
@@ -80,6 +104,26 @@ src/data/resume-data.ts   the content (typed by src/lib/types.ts)
 3. Add its blocks to the `sections` map in `src/lib/document.ts`.
 4. TypeScript flags each place you miss, because both maps are typed `Record<SectionKey, …>`.
 
+**Add or change an obstacle.** Edit the label lists in `src/app/play/engine/hazards.ts`. Each phase's lists take over at its `from` time.
+- Labels must be unique, ignoring case.
+- A check fails if a phase has too few labels to last its stretch of the day without repeats.
+
+**Tune the difficulty.** Change `src/app/play/engine/config.ts`, then run `pnpm balance`.
+- `SHIFTS` holds speed, obstacle gaps, landing room and coffee timing for the day shift and on call.
+- `landingRoom` is the strongest lever: 0.01s on call moves the share of sharp players who reach 08:00 by several points.
+- Aim for most players getting past 15:00, and 08:00 staying rare: about one sharp player in ten.
+
+**Add a kind of obstacle.**
+1. Add it to `ObstacleKind` in `src/app/play/engine/kinds.ts`, with its size and `lift` in `KINDS`.
+2. Add how it looks to `PAINTERS` in `src/app/play/draw.ts`. TypeScript flags the missing entry, because both tables are typed `Record`.
+3. Give it labels in `hazards.ts`.
+
+**Change the game's words.**
+- The page text is in `src/app/play/page.tsx`.
+- The start and end screens are in `src/app/play/game.tsx`.
+- The 18:00 banner is in `draw.ts`.
+- Times come from `TIMELINE` in `config.ts`, so moving the handover moves the copy with it.
+
 **Add a contact link.** Add it to `contact.social`. A new icon type also needs a `SocialIcon` entry in `src/lib/types.ts` and an icon in `ICON_MAP` (`src/app/components/header.tsx`).
 
 ## Checks (`pnpm verify`)
@@ -93,6 +137,7 @@ src/data/resume-data.ts   the content (typed by src/lib/types.ts)
 | `formats.mjs` | the text and markdown versions, and the inline-link parser |
 | `look.mjs` | fonts, sizes, colours, dark mode, motion |
 | `photo.mjs` | the cutout, its metadata, sharpness |
+| `game.mjs` | `/play`, its links from the resume and command menu, and the rules of a run, played on the engine |
 | `repo.mjs` | no phone number, no template leftovers, package and docs (these docs included) |
 
 A check returns nothing when it passes, a string saying what's wrong when it fails, or `{ skip: reason }` when it can't run (Vercel builds have no git history; GitHub CI runs those checks). Put a new check in the group it belongs to and name it as a statement of what's true: "the photo is served sharp on high-density screens".
@@ -111,6 +156,9 @@ Check what the built site **serves**, never files under `.next/`. Vercel's build
 - **Print:** the page prints to two A4 pages. Elements with `print:` classes control that layout; after layout changes, check the print preview.
 - **Text version:** keep it within 80 columns; a check fails on longer lines.
 - **Markdown version:** `markdown.ts` escapes text, so put links in the data as `[label](url)`, never as raw markdown elsewhere.
-- **Files the checks load directly:** `scripts/verify/site.mjs` imports `src/data/resume-data.ts` and `src/lib/inline.ts` with plain Node, which strips TypeScript types but knows nothing of the `@/` alias. In those two files, import from `@/` only with `import type`, and use only TypeScript that Node can strip (no `enum`, no `namespace`). Otherwise `pnpm verify`, and with it the deploy, fails.
+- **Files the checks load directly:** plain Node imports `src/data/resume-data.ts`, `src/lib/inline.ts`, everything in `src/app/play/engine/`, and `src/app/play/sprites.ts`. `scripts/load-typescript.mjs` lets it strip the TypeScript types and resolve relative imports without `.ts`, but Node knows nothing of the `@/` alias.
+  - In those files, import from `@/` only with `import type`.
+  - Use only TypeScript that Node can strip: no `enum`, no `namespace`.
+  - Otherwise `pnpm verify`, and with it the deploy, fails.
 - **Images:** `next.config.js` allows only image quality 90. Using another quality needs an entry there.
 - **Template history:** this started from the Minimalist CV template. A check fails if template names or content come back.
