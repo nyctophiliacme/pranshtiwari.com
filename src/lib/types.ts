@@ -87,6 +87,8 @@ export interface ResumeData {
   avatar: StaticImageData;
   /** The live site's origin; canonical URLs and JSON-LD build on it. */
   siteUrl: string;
+  /** The PDF resume's Google Drive share link; `/resume` serves the file. */
+  resumePdf: string;
   personalWebsiteUrl?: string;
   contact: {
     email: string;

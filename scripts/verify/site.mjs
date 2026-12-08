@@ -94,6 +94,14 @@ const fetchBuiltSite = async () => {
           ? Buffer.from(await response.arrayBuffer())
           : null;
     }
+    // The PDF comes from Google Drive, so keep the whole response: a redirect
+    // to Drive means the site couldn't reach it.
+    const resume = await get("/resume");
+    pages["/resume"] = {
+      status: resume.status,
+      headers: resume.headers,
+      bytes: Buffer.from(await resume.arrayBuffer()),
+    };
     const styles = pages["/"].matchAll(
       /<link rel="stylesheet" href="(\/_next\/[^"]+\.css)"/g
     );

@@ -10,6 +10,7 @@ import look from "./checks/look.mjs";
 import page from "./checks/page.mjs";
 import photo from "./checks/photo.mjs";
 import repo from "./checks/repo.mjs";
+import resume from "./checks/resume.mjs";
 
 const checks = [
   ...page,
@@ -18,6 +19,7 @@ const checks = [
   ...look,
   ...photo,
   ...game,
+  ...resume,
   ...repo,
 ];
 
