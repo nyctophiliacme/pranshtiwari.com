@@ -3,9 +3,8 @@
 import { decode, html, read, sources } from "../site.mjs";
 
 const { PHASES } = await import("../../../src/app/play/engine/hazards.ts");
-const { COFFEE, MINUTES_PER_SECOND, MOMENTS, SHIFTS, TIMELINE } = await import(
-  "../../../src/app/play/engine/config.ts"
-);
+const { COFFEE, MINUTES_PER_SECOND, MOMENTS, PHYSICS, SHIFTS, TIMELINE } =
+  await import("../../../src/app/play/engine/config.ts");
 const { toMinutes } = await import("../../../src/app/play/engine/clock.ts");
 const engine = await import("../../../src/app/play/engine/engine.ts");
 const { KINDS } = await import("../../../src/app/play/engine/kinds.ts");
@@ -281,6 +280,27 @@ export default [
       const problems = [];
       if (meet(false) !== "over") problems.push("standing passed under it");
       if (meet(true) !== "running") problems.push("ducking still hit it");
+      if (problems.length > 0) return problems.join("; ");
+    },
+  ],
+  [
+    "a duck right after take-off cancels the jump, so a swipe-down ducks",
+    () => {
+      const duckAfter = (seconds) => {
+        const w = world(5, false);
+        const run = engine.createRun();
+        engine.startRun(run, w);
+        engine.jump(run);
+        for (let t = 0; t < seconds; t += 1 / 60) engine.step(run, 1 / 60, w);
+        engine.setDucking(run, true);
+        return run;
+      };
+      const quick = duckAfter(PHYSICS.duckCancelsJump / 2);
+      const problems = [];
+      if (!engine.isDucking(quick))
+        problems.push("a quick duck left the runner in the air");
+      const late = duckAfter(PHYSICS.duckCancelsJump + 0.1);
+      if (late.player.y === 0) problems.push("a late duck cut the jump short");
       if (problems.length > 0) return problems.join("; ");
     },
   ],
