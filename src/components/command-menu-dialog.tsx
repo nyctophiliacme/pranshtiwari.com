@@ -5,14 +5,13 @@ import { Command } from "cmdk";
 import { Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
-import { flushSync } from "react-dom";
 import { toggleTheme, useTheme } from "@/components/theme-toggle";
 import type { ContactLink } from "@/lib/resume";
 
 export interface CommandMenuDialogProps {
   links: ContactLink[];
   open: boolean;
-  setOpen: (open: boolean | null) => void;
+  setOpen: (open: boolean) => void;
 }
 
 const groupClassName =
@@ -29,11 +28,6 @@ export const CommandMenuDialog = ({
   const returnFocus = useRef<Element | null>(null);
   const theme = useTheme();
   const router = useRouter();
-
-  const unmountThenPrint = () => {
-    flushSync(() => setOpen(null));
-    window.print();
-  };
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
@@ -70,9 +64,13 @@ export const CommandMenuDialog = ({
               <Command.Group heading="Actions" className={groupClassName}>
                 <Command.Item
                   className={itemClassName}
-                  onSelect={unmountThenPrint}
+                  keywords={["print", "pdf", "cv", "download"]}
+                  onSelect={() => {
+                    setOpen(false);
+                    window.open("/resume", "_blank", "noopener,noreferrer");
+                  }}
                 >
-                  Print
+                  Download resume (PDF)
                 </Command.Item>
                 <Command.Item
                   className={itemClassName}

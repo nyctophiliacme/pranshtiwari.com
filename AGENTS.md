@@ -1,13 +1,13 @@
 # Working on pranshtiwari.com
 
-A one-page resume site (Next.js 16, React 19, Tailwind 3, TypeScript), deployed on Vercel. Everything on it comes from one data file. Every other file decides how that data looks in one of four forms: the web page, plain text for `curl`, markdown, and the social card. A small game lives on `/play`, linked from the end of the resume and the command menu.
+A one-page resume site (Next.js 16, React 19, Tailwind 3, TypeScript), deployed on Vercel. Everything on it comes from one data file. Every other file decides how that data looks in one of four forms: the web page, plain text for `curl`, markdown, and the social card. A small game lives on `/play`, linked from the end of the resume and the command menu. `/resume` serves the owner's PDF resume from Google Drive.
 
 Read this file before changing anything. The README covers the same ground in brief.
 
 ## Rules
 
 1. **Content comes from the owner's resume.** Change wording, numbers or dates only to match what the owner gave you. Never invent or "improve" claims.
-2. **No phone number anywhere**: not on the site, not in tracked files, not in commit messages. `pnpm verify` fails on a phone number in any output, and on a run of 8 or more digits in a tracked file. Exceptions are the lockfile, binaries, icon paths and one allowlisted public ID; GitHub CI runs this check.
+2. **No phone number anywhere**: not on the site, not in tracked files, not in commit messages. `pnpm verify` fails on a phone number in any output, and on a run of 8 or more digits in a tracked file. Exceptions are the lockfile, binaries, icon paths and one allowlisted public ID; GitHub CI runs this check. The one deliberate exception is the PDF on `/resume`: it comes from the owner's Google Drive, carries the phone number by the owner's choice, and is never committed.
 3. **Write the check first.** A change in behaviour comes with a check in `scripts/verify/checks/` that fails before the change and passes after it. Run it and watch it fail.
 4. **Every check passes before you hand off.** Run `pnpm check && pnpm typecheck && pnpm build && pnpm verify`. Vercel runs `pnpm verify` too, and a failing check blocks the deploy.
 5. **One change per pull request**, branched from `main`. Open it as a draft; the owner reviews and merges.
@@ -37,7 +37,8 @@ src/data/resume-data.ts   the content (typed by src/lib/types.ts)
         │
         ├─► src/app/opengraph-image.tsx, src/app/icon.tsx   social card and favicon (drawn at build time)
         ├─► src/app/photo.png/route.tsx   the photo on a dark tile, Google's preferred thumbnail
-        └─► src/lib/structured-data.ts   JSON-LD for search engines (names /photo.png as the page image)
+        ├─► src/lib/structured-data.ts   JSON-LD for search engines (names /photo.png as the page image)
+        └─► src/app/resume/route.ts   /resume: the PDF from the Drive link in `resumePdf`
 
 src/app/play/   the game, "A Day in the Life of a Developer"
         ├─ engine/config.ts    every tuning number: times, speeds, spacing, coffee
@@ -81,6 +82,11 @@ src/app/play/   the game, "A Day in the Life of a Developer"
 - A bullet has an optional bold `lead` and a `text`. Write links inline as `[label](https://url)`.
 - A company with several roles lists them newest first under `roles`, and `end: null` marks the current one.
 - A role's `team` shows beside its title and stays out of the page title.
+
+**Update the PDF resume.** Upload a new version of the same file on Google Drive; the share link stays the same.
+- `/resume` fetches it from Drive, and Vercel's CDN keeps a copy for an hour, so the new version shows within about an hour. No deploy.
+- It opens in the browser as `Pransh_Tiwari_Resume.pdf`, is kept out of search, and the command menu's "Download resume (PDF)" opens it.
+- If Drive can't be reached, `/resume` sends the visitor to the Drive link instead. To use a different file, change `resumePdf` in the data file.
 
 **Add a blog post or project.** Add an entry to `blog` or `projects`. The section appears once its list is non-empty.
 
@@ -138,6 +144,7 @@ src/app/play/   the game, "A Day in the Life of a Developer"
 | `look.mjs` | fonts, sizes, colours, dark mode, motion |
 | `photo.mjs` | the cutout, its metadata, sharpness |
 | `game.mjs` | `/play`, its links from the resume and command menu, and the rules of a run, played on the engine |
+| `resume.mjs` | `/resume` serves the PDF from Drive, and the command menu opens it (skipped when Drive can't be reached) |
 | `repo.mjs` | no phone number, no template leftovers, package and docs (these docs included) |
 
 A check returns nothing when it passes, a string saying what's wrong when it fails, or `{ skip: reason }` when it can't run (Vercel builds have no git history; GitHub CI runs those checks). Put a new check in the group it belongs to and name it as a statement of what's true: "the photo is served sharp on high-density screens".

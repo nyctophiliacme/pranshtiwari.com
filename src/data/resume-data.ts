@@ -18,6 +18,8 @@ export const RESUME_DATA: ResumeData = {
     "I'm a senior software engineer with 9+ years of experience building distributed systems, platform and identity services at Miro and Amazon. I lead cross-team initiatives end to end, from retiring legacy stacks to re-architecting core services. I'm known for turning risky migrations into quiet, incident-free launches. When production breaks, I'm quick to the root cause, steady under pressure and focused on cutting mean time to recovery. I use AI as an everyday force multiplier and share my work through engineering blogs and talks. I believe in working transparently, so I keep an open, daily log of everything I work on.",
   avatar,
   siteUrl: "https://pranshtiwari.com",
+  resumePdf:
+    "https://drive.google.com/file/d/1H28M51BKsyMQyWdQcwAHhuh5OFTh0Tkd/view",
   contact: {
     email: "pransh.mail@gmail.com",
     social: [
