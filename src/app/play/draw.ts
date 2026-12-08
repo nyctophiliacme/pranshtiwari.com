@@ -3,7 +3,7 @@
  * here changes the run; the rules live in `engine/`.
  */
 import { formatClock, toMinutes } from "./engine/clock";
-import { MOMENTS, TIMELINE, VIEW } from "./engine/config";
+import { MOMENTS, SKY, TIMELINE, VIEW } from "./engine/config";
 import {
   type Box,
   hitbox,
@@ -13,7 +13,7 @@ import {
   type RunState,
   type Thing,
 } from "./engine/engine";
-import type { ThingKind } from "./engine/kinds";
+import { COMBO_GAP, type ThingKind } from "./engine/kinds";
 import { CELL, DUCK, JUMP, RUN_A, RUN_B, type Sprite } from "./sprites";
 
 /** The site's colours, read from its CSS variables. */
@@ -42,9 +42,8 @@ const BANNER = {
   subtitle: "Welcome to the on-call shift.",
 };
 const ON_CALL = toMinutes(TIMELINE.onCall);
-/** Stars fade out over this hour; the sun rises from `sunrise` to handover. */
-const DAWN = { from: toMinutes("05:00"), to: toMinutes("06:00") };
-const SUNRISE = toMinutes("05:30");
+const DAWN = { from: toMinutes(SKY.nightFades), to: toMinutes(SKY.dayBreaks) };
+const SUNRISE = toMinutes(SKY.sunrise);
 const HANDOVER = toMinutes(TIMELINE.handover);
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
@@ -146,11 +145,15 @@ const PAINTERS: Record<ThingKind, Painter> = {
   },
   combo: (ctx, thing, { x, y, w, h }, { palette }) => {
     const split = thing.split ?? w / 2;
-    const gap = 14;
     stack(ctx, { x, y, w: split, h }, palette);
     stack(
       ctx,
-      { x: x + split + gap, y: y + 8, w: w - split - gap, h: h - 8 },
+      {
+        x: x + split + COMBO_GAP,
+        y: y + 8,
+        w: w - split - COMBO_GAP,
+        h: h - 8,
+      },
       palette
     );
     caption(ctx, thing.label, x + w / 2, y - 12, palette.faint);

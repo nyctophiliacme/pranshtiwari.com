@@ -24,7 +24,7 @@ All content lives in [`src/data/resume-data.ts`](src/data/resume-data.ts), typed
 
 ## Checks and deployment
 
-`pnpm verify` starts the built site and checks what it serves: headings and sections, links, metadata, accessibility, the text and markdown versions, dark mode, the photo, and that no phone number appears anywhere. The checks live in [`scripts/verify/checks/`](scripts/verify/checks), grouped by topic.
+`pnpm verify` starts the built site and checks what it serves: headings and sections, links, metadata, accessibility, the text and markdown versions, dark mode, the photo, the game's rules (played out on its engine), and that no phone number appears anywhere. The checks live in [`scripts/verify/checks/`](scripts/verify/checks), grouped by topic.
 
 Pushes to `main` deploy to Vercel; pull requests get a preview. Vercel runs `pnpm build && pnpm verify` (see [`vercel.json`](vercel.json)), so a change that fails a check doesn't replace the live site. GitHub CI runs the same checks on every pull request.
 

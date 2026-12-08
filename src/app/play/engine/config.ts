@@ -21,6 +21,13 @@ export const TIMELINE = {
   handover: "08:00",
 } as const satisfies Record<string, ClockTime>;
 
+/** The night sky fades out between `nightFades` and `dayBreaks`; the sun rises from `sunrise` to handover. */
+export const SKY = {
+  nightFades: "05:00",
+  dayBreaks: "06:00",
+  sunrise: "05:30",
+} as const satisfies Record<string, ClockTime>;
+
 /** Game minutes per real second. 09:00 to 08:00 takes about 2⅓ minutes. */
 export const MINUTES_PER_SECOND = 10;
 

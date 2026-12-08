@@ -8,6 +8,7 @@ const { COFFEE, MINUTES_PER_SECOND, MOMENTS, SHIFTS, TIMELINE } = await import(
 );
 const { toMinutes } = await import("../../../src/app/play/engine/clock.ts");
 const engine = await import("../../../src/app/play/engine/engine.ts");
+const { KINDS } = await import("../../../src/app/play/engine/kinds.ts");
 
 const TITLE = "A Day in the Life of a Developer";
 const END = toMinutes(TIMELINE.handover);
@@ -121,6 +122,18 @@ export default [
     },
   ],
   [
+    "the obstacle phases run in order, the first from the start of the day",
+    () => {
+      const starts = PHASES.map(({ from }) => toMinutes(from));
+      if (starts[0] !== 0) return `the first phase starts at ${PHASES[0].from}`;
+      const back = starts.findIndex(
+        (start, i) => i > 0 && start <= starts[i - 1]
+      );
+      if (back > 0)
+        return `${PHASES[back].from} comes after ${PHASES[back - 1].from}`;
+    },
+  ],
+  [
     "every obstacle label is unique, ignoring case",
     () => {
       const seen = new Set();
@@ -159,6 +172,8 @@ export default [
     () => {
       for (const { spawns } of runs) {
         const dealt = obstacles(spawns).map(({ label }) => label);
+        // A run that dealt almost nothing would pass every check here.
+        if (dealt.length < 100) return `a run dealt only ${dealt.length}`;
         const twice = dealt.filter((label, i) => dealt.indexOf(label) !== i);
         if (twice.length > 0) return `dealt twice: ${twice.join(", ")}`;
       }
@@ -203,10 +218,10 @@ export default [
         const crowding = obstacles(spawns).find(
           (s) =>
             s.kind !== "incident" &&
-            s.minutes > minutes &&
+            s.minutes > INCIDENT - MOMENTS.incidentQuietBefore &&
             s.minutes < INCIDENT + MOMENTS.incidentQuietAfter
         );
-        if (crowding) return `"${crowding.label}" right after the incident`;
+        if (crowding) return `"${crowding.label}" close to the incident`;
       }
     },
   ],
@@ -233,8 +248,9 @@ export default [
     },
   ],
   [
-    "a coffee sits on the ground, halfway between two obstacles",
+    "a coffee sits on the ground, halfway into the room behind an obstacle",
     () => {
+      if (KINDS.coffee.lift !== 0) return "coffee floats off the ground";
       for (const { spawns } of runs) {
         const coffees = spawns.filter(({ kind }) => kind === "coffee");
         if (coffees.length < 3) return `only ${coffees.length} coffees a run`;
@@ -256,7 +272,9 @@ export default [
         engine.startRun(run, w);
         engine.setDucking(run, ducking);
         const { x } = engine.playerBox(run);
-        run.things = [{ kind: "message", label: "quick q?", x, w: 60, h: 20 }];
+        const label = "quick q?";
+        const size = KINDS.message.size(label, w.measure, w.random);
+        run.things = [{ kind: "message", label, x, ...size }];
         engine.step(run, 1 / 60, w);
         return run.status;
       };
@@ -274,7 +292,7 @@ export default [
       engine.startRun(run, w);
       const at = (kind, label) => {
         const { x, w: width } = engine.playerBox(run);
-        const size = kind === "coffee" ? { w: 18, h: 50 } : { w: 24, h: 40 };
+        const size = KINDS[kind].size(label, w.measure, w.random);
         run.things = [{ kind, label, x: x + width / 2 - size.w / 2, ...size }];
       };
       const problems = [];

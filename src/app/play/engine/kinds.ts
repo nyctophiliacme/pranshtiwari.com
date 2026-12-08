@@ -29,6 +29,9 @@ export interface KindSpec {
   lift: number;
 }
 
+/** Space between a combo's two blocks. */
+export const COMBO_GAP = 14;
+
 const between = (random: () => number, min: number, max: number) =>
   min + random() * (max - min);
 
@@ -53,7 +56,7 @@ export const KINDS: Record<ThingKind, KindSpec> = {
   combo: {
     size: (_, __, random) => {
       const split = between(random, 20, 28);
-      return { w: split + 14 + 22, h: 34, split };
+      return { w: split + COMBO_GAP + 22, h: 34, split };
     },
     lift: 0,
   },

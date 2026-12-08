@@ -72,6 +72,7 @@ src/app/play/   the game, "A Day in the Life of a Developer"
   - `game.tsx` only wires the two to the canvas, the keyboard and touch, and shows the end screens.
   - Because the engine is plain data, the checks play whole runs in Node, and `pnpm balance` copies a run with `structuredClone` to look ahead.
 - **Fairness is built in:** a new obstacle waits until the road behind the last one is a full jump plus `landingRoom` long, so there is always time to land and jump again. A check plays twelve seeded runs to hold that, and that no label repeats.
+- **Input:** keys, clicks and taps all act on press. A downward swipe ducks. Jump keys and taps don't restart for a moment after a crash, so the end screen is seen.
 - **Out of search:** `/play` is `noindex` and isn't in the sitemap. The resume's closing line links to it, and is hidden in print. The text and markdown versions leave it out.
 
 ## Common changes
@@ -110,7 +111,7 @@ src/app/play/   the game, "A Day in the Life of a Developer"
 **Tune the difficulty.** Change `src/app/play/engine/config.ts`, then run `pnpm balance`.
 - `SHIFTS` holds speed, obstacle gaps, landing room and coffee timing for the day shift and on call.
 - `landingRoom` is the strongest lever: 0.01s on call moves the share of sharp players who reach 08:00 by several points.
-- Aim for a typical player reaching 15:00 to 18:00, and 08:00 staying rare.
+- Aim for most players getting past 15:00, and 08:00 staying rare: about one sharp player in ten.
 
 **Add a kind of obstacle.**
 1. Add it to `ObstacleKind` in `src/app/play/engine/kinds.ts`, with its size and `lift` in `KINDS`.

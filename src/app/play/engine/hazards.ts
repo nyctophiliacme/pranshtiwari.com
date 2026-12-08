@@ -1,15 +1,10 @@
 /**
  * What gets in the way, by time of day. Each phase's obstacles take over at
- * its `from` time. Every label must be unique (a check enforces it, ignoring
- * case), because a run deals each one at most once.
+ * its `from` time, in order. To add an obstacle, add its label to the list
+ * for its kind (the kinds are described in `kinds.ts`).
  *
- * To add an obstacle, add its label to the list for its kind:
- * - block: work you jump over.
- * - message: a chat bubble you duck under.
- * - bug: a small bug you jump over.
- * - combo: two blocks close together, one long jump.
- *
- * A check fails if a phase has too few labels for its length.
+ * A run deals each label at most once, so checks fail if two labels match
+ * (ignoring case) or a phase has too few labels for its length.
  */
 import type { ClockTime } from "./config";
 import type { ObstacleKind } from "./kinds";
