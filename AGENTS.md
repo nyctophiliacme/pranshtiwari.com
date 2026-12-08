@@ -72,7 +72,7 @@ src/app/play/   the game, "A Day in the Life of a Developer"
   - `game.tsx` only wires the two to the canvas, the keyboard and touch, and shows the end screens.
   - Because the engine is plain data, the checks play whole runs in Node, and `pnpm balance` copies a run with `structuredClone` to look ahead.
 - **Fairness is built in:** a new obstacle waits until the road behind the last one is a full jump plus `landingRoom` long, so there is always time to land and jump again. A check plays twelve seeded runs to hold that, and that no label repeats.
-- **Input:** keys, clicks and taps all act on press. A downward swipe ducks: it starts as a tap, which jumps, so ducking within `duckCancelsJump` of take-off cancels the jump. Jump keys and taps don't restart for a moment after a crash, so the end screen is seen.
+- **Input:** keys, clicks and taps all act on press. During a run the whole page takes touch, except links and buttons, and is locked against scrolling, zoom and text selection; mouse and pen play on the canvas only. A downward swipe ducks: it starts as a tap, which jumps, so ducking within `duckCancelsJump` of take-off cancels the jump. Jump keys and taps don't restart for a moment after a crash, so the end screen is seen.
 - **Out of search:** `/play` is `noindex` and isn't in the sitemap. The resume's closing line links to it, and is hidden in print. The text and markdown versions leave it out.
 
 ## Common changes
