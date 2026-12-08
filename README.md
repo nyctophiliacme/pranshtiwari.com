@@ -1,6 +1,6 @@
 # pranshtiwari.com
 
-Source for [pranshtiwari.com](https://pranshtiwari.com), the personal site of Pransh Tiwari: a one-page resume that prints cleanly on two A4 pages and follows the device's light or dark mode. It opens a command menu with ⌘J / Ctrl+J, and is also served as plain text (`curl pranshtiwari.com`) and markdown ([`/index.md`](https://pranshtiwari.com/index.md)).
+Source for [pranshtiwari.com](https://pranshtiwari.com), the personal site of Pransh Tiwari: a one-page resume that prints cleanly on two A4 pages and follows the device's light or dark mode. It opens a command menu with ⌘J / Ctrl+J, and is also served as plain text (`curl pranshtiwari.com`) and markdown ([`/index.md`](https://pranshtiwari.com/index.md)). There's a small game on [`/play`](https://pranshtiwari.com/play): an endless runner through a developer's day and on-call night.
 
 ## Quick start
 
@@ -20,7 +20,7 @@ All content lives in [`src/data/resume-data.ts`](src/data/resume-data.ts), typed
 - A company with several roles lists them newest first under `roles`.
 - The photo is `src/data/avatar.png`, a transparent cutout that sits on the light or dark page. Strip its metadata before committing; `pnpm verify` fails otherwise.
 
-[`AGENTS.md`](AGENTS.md) walks through other changes (colours, fonts, adding a section) and how the code fits together. It's written for coding agents and works as a maintainer's guide for anyone.
+[`AGENTS.md`](AGENTS.md) walks through other changes (colours, fonts, adding a section, the game's obstacles and difficulty) and how the code fits together. It's written for coding agents and works as a maintainer's guide for anyone.
 
 ## Checks and deployment
 

@@ -3,28 +3,11 @@
 // `next start`. Run `pnpm build` first.
 import { spawn } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import module, { createRequire } from "node:module";
+import { createRequire } from "node:module";
 import { createServer } from "node:net";
 import { setTimeout as sleep } from "node:timers/promises";
+import "../load-typescript.mjs";
 
-if (!module.registerHooks) {
-  console.error(
-    `pnpm verify needs Node 22.15 or later for module.registerHooks. This is Node ${process.version}.`
-  );
-  process.exit(1);
-}
-
-const stubImages = (url, context, nextLoad) =>
-  /\.(png|jpg|jpeg|gif|webp|avif|ico|bmp|svg)$/i.test(url)
-    ? { format: "module", source: "export default {}", shortCircuit: true }
-    : nextLoad(url, context);
-const loadTypeScriptAsModules = (url, context, nextLoad) =>
-  nextLoad(
-    url,
-    url.endsWith(".ts") ? { ...context, format: "module-typescript" } : context
-  );
-module.registerHooks({ load: stubImages });
-module.registerHooks({ load: loadTypeScriptAsModules });
 const { RESUME_DATA, SECTION_TITLES } = await import(
   "../../src/data/resume-data.ts"
 );
@@ -54,6 +37,7 @@ const ROUTES = [
   "/llms.txt",
   "/robots.txt",
   "/sitemap.xml",
+  "/play",
 ];
 // Fetched as bytes; a missing one is null, so its check can say so.
 const IMAGES = ["/photo.png"];

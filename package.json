@@ -14,7 +14,8 @@
     "check": "biome check",
     "check:fix": "biome check --write",
     "typecheck": "tsc --noEmit",
-    "verify": "node scripts/verify/run.mjs"
+    "verify": "node scripts/verify/run.mjs",
+    "balance": "node scripts/play-balance.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",
