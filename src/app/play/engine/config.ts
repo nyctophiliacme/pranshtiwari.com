@@ -49,6 +49,11 @@ export const PHYSICS = {
   jump: 780,
   /** Hit boxes shrink by this much on each side, so near misses count as misses. */
   forgiveness: 4,
+  /**
+   * Seconds after take-off when ducking still cancels the jump. On a phone a
+   * swipe down starts as a tap, which jumps; this turns it into a duck.
+   */
+  duckCancelsJump: 0.15,
 } as const;
 
 export interface ShiftTuning {

@@ -60,6 +60,8 @@ export interface RunState {
     y: number;
     /** Upward speed. */
     vy: number;
+    /** `time` of the last take-off. */
+    takeoff: number;
     ducking: boolean;
   };
   things: Thing[];
@@ -114,7 +116,7 @@ export const createRun = (): RunState => ({
   minutes: 0,
   time: 0,
   distance: 0,
-  player: { y: 0, vy: 0, ducking: false },
+  player: { y: 0, vy: 0, takeoff: 0, ducking: false },
   things: [],
   deck: [],
   untilNext: 0.8,
@@ -138,11 +140,21 @@ export const startRun = (run: RunState, world: World) => {
 export const jump = (run: RunState) => {
   const { player } = run;
   const moving = run.status === "running" || run.status === "finishing";
-  if (moving && player.y === 0 && !player.ducking) player.vy = PHYSICS.jump;
+  if (moving && player.y === 0 && !player.ducking) {
+    player.vy = PHYSICS.jump;
+    player.takeoff = run.time;
+  }
 };
 
+/** Ducking right after take-off cancels the jump; later, it waits for landing. */
 export const setDucking = (run: RunState, ducking: boolean) => {
-  run.player.ducking = ducking;
+  const { player } = run;
+  const justJumped = run.time - player.takeoff < PHYSICS.duckCancelsJump;
+  if (ducking && player.y > 0 && justJumped) {
+    player.y = 0;
+    player.vy = 0;
+  }
+  player.ducking = ducking;
 };
 
 /** Ducking only counts on the ground. */
