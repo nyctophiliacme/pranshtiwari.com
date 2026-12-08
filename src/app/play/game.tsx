@@ -50,8 +50,8 @@ const readPalette = (): Palette => {
 
 const JUMP_KEYS = [" ", "arrowup", "w"];
 const DUCK_KEYS = ["arrowdown", "s"];
-/** A touch that moves down this far, in screen px, ducks once on the ground. */
-const SWIPE = 24;
+/** A touch that moves down this far, in screen px, is a swipe: it ducks. */
+const SWIPE = 16;
 /**
  * Seconds after a crash when jump keys and taps don't restart, so a press
  * meant as a jump doesn't skip past the "Burned out" screen.
@@ -188,7 +188,8 @@ export function Game({ owner, email, linkedIn }: GameProps) {
     const stopDucking = () => setDucking(run, false);
 
     // Everything acts on press, so a tap jumps as fast as a key. A touch that
-    // then swipes down ducks, from landing until the finger lifts.
+    // then swipes down ducks until the finger lifts; a swipe that comes
+    // quickly cancels the jump its touch started (see `setDucking`).
     let touchFrom: number | null = null;
     const pointerDown = (event: PointerEvent) => {
       if (event.button !== 0) return;
