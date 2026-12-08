@@ -135,9 +135,34 @@ export function Game({ owner, email, linkedIn }: GameProps) {
       } else jump(run);
     };
 
+    const playing = () =>
+      run.status === "running" || run.status === "finishing";
+    // While a run is on, the whole page is the controller for touch. So it
+    // can't scroll, zoom, pull to refresh or select text, which a swipe or a
+    // long press outside the game would otherwise do.
+    const LOCKED = {
+      "touch-action": "none",
+      "overscroll-behavior": "none",
+      "user-select": "none",
+      "-webkit-user-select": "none",
+      "-webkit-touch-callout": "none",
+    };
+    const lockPage = (locked: boolean) => {
+      const { style } = document.documentElement;
+      for (const [property, value] of Object.entries(LOCKED)) {
+        if (locked) style.setProperty(property, value);
+        else style.removeProperty(property);
+      }
+    };
+    // iOS Safari can still start a pull to refresh; stopping the move stops it.
+    const holdPage = (event: TouchEvent) => {
+      if (playing()) event.preventDefault();
+    };
+
     const show = () => {
       if (run.status === shown) return;
       shown = run.status;
+      lockPage(playing());
       if (run.status === "over" || run.status === "won") {
         endedAt = run.time;
         best = Math.max(best, run.minutes);
@@ -190,10 +215,18 @@ export function Game({ owner, email, linkedIn }: GameProps) {
     // Everything acts on press, so a tap jumps as fast as a key. A touch that
     // then swipes down ducks until the finger lifts; a swipe that comes
     // quickly cancels the jump its touch started (see `setDucking`).
+    // Mouse and pen play on the game only. Touch does too, except during a
+    // run, when a touch anywhere on the page plays, bar links and buttons.
     let touchFrom: number | null = null;
     const pointerDown = (event: PointerEvent) => {
       if (event.button !== 0) return;
-      if (event.pointerType === "touch") touchFrom = event.clientY;
+      const touch = event.pointerType === "touch";
+      const onControl =
+        event.target instanceof Element &&
+        event.target.closest("a, button") !== null;
+      const anywhere = touch && playing() && !onControl;
+      if (event.target !== canvas && !anywhere) return;
+      if (touch) touchFrom = event.clientY;
       act();
     };
     const pointerMove = (event: PointerEvent) => {
@@ -210,11 +243,13 @@ export function Game({ owner, email, linkedIn }: GameProps) {
     window.addEventListener("keyup", keyUp);
     window.addEventListener("blur", stopDucking);
     document.addEventListener("visibilitychange", stopDucking);
-    canvas.addEventListener("pointerdown", pointerDown);
-    canvas.addEventListener("pointermove", pointerMove);
-    canvas.addEventListener("pointerup", pointerUp);
-    canvas.addEventListener("pointercancel", pointerUp);
+    document.addEventListener("pointerdown", pointerDown);
+    document.addEventListener("pointermove", pointerMove);
+    document.addEventListener("pointerup", pointerUp);
+    document.addEventListener("pointercancel", pointerUp);
+    document.addEventListener("touchmove", holdPage, { passive: false });
     return () => {
+      lockPage(false);
       cancelAnimationFrame(frame);
       observer.disconnect();
       themeWatch.disconnect();
@@ -223,10 +258,11 @@ export function Game({ owner, email, linkedIn }: GameProps) {
       window.removeEventListener("keyup", keyUp);
       window.removeEventListener("blur", stopDucking);
       document.removeEventListener("visibilitychange", stopDucking);
-      canvas.removeEventListener("pointerdown", pointerDown);
-      canvas.removeEventListener("pointermove", pointerMove);
-      canvas.removeEventListener("pointerup", pointerUp);
-      canvas.removeEventListener("pointercancel", pointerUp);
+      document.removeEventListener("pointerdown", pointerDown);
+      document.removeEventListener("pointermove", pointerMove);
+      document.removeEventListener("pointerup", pointerUp);
+      document.removeEventListener("pointercancel", pointerUp);
+      document.removeEventListener("touchmove", holdPage);
     };
   }, []);
 

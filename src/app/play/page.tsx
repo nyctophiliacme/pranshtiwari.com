@@ -35,8 +35,8 @@ export default function PlayPage() {
         linkedIn={linkedIn}
       />
       <p className="text-[13px] text-muted-foreground">
-        Space or ↑ to jump, ↓ to duck. On a phone: tap to jump, swipe down to
-        duck.
+        Space or ↑ to jump, ↓ to duck. On a phone: tap anywhere to jump, swipe
+        down to duck.
       </p>
       <Link className="mt-6 inline-block text-[13px] underline" href="/">
         ← Back
