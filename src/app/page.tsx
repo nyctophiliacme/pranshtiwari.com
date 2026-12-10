@@ -32,11 +32,11 @@ export default function ResumePage() {
         {JSON.stringify(structuredData)}
       </script>
       <main
-        className="container relative mx-auto scroll-my-12 overflow-auto p-4 print:p-0 md:p-16"
+        className="container relative mx-auto scroll-my-12 overflow-auto p-4 md:p-16"
         id="main-content"
       >
         <section
-          className="mx-auto w-full max-w-2xl space-y-8 print:max-w-none print:space-y-3"
+          className="mx-auto w-full max-w-2xl space-y-8"
           aria-label="Resume Content"
         >
           <Header />

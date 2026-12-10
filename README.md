@@ -1,6 +1,6 @@
 # pranshtiwari.com
 
-Source for [pranshtiwari.com](https://pranshtiwari.com), the personal site of Pransh Tiwari: a one-page resume that prints cleanly on two A4 pages and follows the device's light or dark mode. Its PDF resume is on [`/resume`](https://pranshtiwari.com/resume), served from Google Drive. It opens a command menu with ⌘J / Ctrl+J, and is also served as plain text (`curl pranshtiwari.com`) and markdown ([`/index.md`](https://pranshtiwari.com/index.md)). There's a small game on [`/play`](https://pranshtiwari.com/play): an endless runner through a developer's day and on-call night.
+Source for [pranshtiwari.com](https://pranshtiwari.com), the personal site of Pransh Tiwari: a one-page resume that follows the device's light or dark mode. Its PDF resume, for printing and sending, is on [`/resume`](https://pranshtiwari.com/resume), served from Google Drive. It opens a command menu with ⌘J / Ctrl+J, and is also served as plain text (`curl pranshtiwari.com`) and markdown ([`/index.md`](https://pranshtiwari.com/index.md)). There's a small game on [`/play`](https://pranshtiwari.com/play): an endless runner through a developer's day and on-call night.
 
 ## Quick start
 

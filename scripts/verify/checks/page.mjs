@@ -2,7 +2,6 @@
 import {
   articles,
   decode,
-  hrefs,
   html,
   isSiteUrl,
   jsonLdScripts,
@@ -98,43 +97,6 @@ export default [
       if (/^Disallow:\s*\/_next\//im.test(read("/robots.txt"))) {
         return "disallows /_next/";
       }
-    },
-  ],
-  [
-    "the print contact row has every contact link",
-    () => {
-      const header = html.match(/<header\b.*?<\/header>/s)?.[0] ?? "";
-      const buttons = header.match(
-        /<ul\b[^>]*aria-label="Contact links"[^>]*>.*?<\/ul>/s
-      )?.[0];
-      if (!buttons) return "no contact links list";
-      const printed = [
-        ...header
-          .replace(buttons, "")
-          .matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>[^<]+<\/a>/g),
-      ].map(([, href]) => href);
-      const links = hrefs(buttons);
-      const { personalWebsiteUrl, contact } = RESUME_DATA;
-      const contacts = [
-        personalWebsiteUrl,
-        contact.email && `mailto:${contact.email}`,
-        contact.tel && `tel:${contact.tel}`,
-        ...contact.social.map(({ url }) => url),
-      ].filter(Boolean);
-      if (links.length !== contacts.length) {
-        const shown = links.map(decode);
-        return [
-          `${links.length} contact links for ${contacts.length} contacts`,
-          ...contacts
-            .filter((href) => !shown.includes(href))
-            .map((href) => `no link for ${href}`),
-          ...shown
-            .filter((href) => !contacts.includes(href))
-            .map((href) => `extra link ${href}`),
-        ].join(", ");
-      }
-      const missing = links.filter((href) => !printed.includes(href));
-      if (missing.length > 0) return `missing ${missing.join(", ")}`;
     },
   ],
   [

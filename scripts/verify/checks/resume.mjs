@@ -32,13 +32,12 @@ export default [
     },
   ],
   [
-    "the command menu opens the PDF resume instead of printing the page",
+    "the command menu opens the PDF resume",
     () => {
       const menu = sources.find(([file]) =>
         file.endsWith("command-menu-dialog.tsx")
       )?.[1];
       if (!menu) return "no command-menu-dialog.tsx";
-      if (/window\.print\(/.test(menu)) return "it still prints the page";
       if (!/["']\/resume["']/.test(menu)) return "no action opens /resume";
     },
   ],

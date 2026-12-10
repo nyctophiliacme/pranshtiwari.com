@@ -1,5 +1,4 @@
 import { ExternalLink } from "@/components/ui/external-link";
-import { PrintUrl } from "@/components/ui/print-url";
 import { Section } from "@/components/ui/section";
 import { SECTION_TITLES } from "@/data/resume-data";
 import type { BlogPost } from "@/lib/types";
@@ -13,13 +12,12 @@ function BlogItem({ post }: BlogItemProps) {
 
   return (
     <>
-      <h3 className="font-sans text-[17px] font-semibold leading-snug print:text-[12px] print:leading-tight">
+      <h3 className="font-sans text-[17px] font-semibold leading-snug">
         <ExternalLink href={url}>{title}</ExternalLink>
       </h3>
-      <p className="mt-0.5 text-sm text-muted-foreground print:text-[10px] print:leading-tight">
+      <p className="mt-0.5 text-sm text-muted-foreground">
         {publisher} · {date}
       </p>
-      <PrintUrl href={url} />
     </>
   );
 }
@@ -31,9 +29,9 @@ interface BlogProps {
 export function Blog({ posts }: BlogProps) {
   return (
     <Section title={SECTION_TITLES.blog} titleId="writing">
-      <div className="space-y-4 print:space-y-1">
+      <div className="space-y-4">
         {posts.map((post) => (
-          <article key={post.url} className="print:break-inside-avoid">
+          <article key={post.url}>
             <BlogItem post={post} />
           </article>
         ))}
