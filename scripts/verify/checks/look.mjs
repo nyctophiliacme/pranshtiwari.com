@@ -209,38 +209,54 @@ export default [
     },
   ],
   [
-    "on screen, body text is 13px or larger and section headings 20px",
+    "on screen, descriptions are 15px, other text 14px or larger, and section headings 22px",
     () => {
       const PX = { xs: 12, sm: 14, base: 16, lg: 18, xl: 20 };
-      const screenSizes = (fragment) =>
-        [...fragment.matchAll(/class="([^"]*)"/g)].flatMap(([, classes]) =>
-          classes
-            .split(/\s+/)
-            .map((token) =>
-              token.match(/^text-(?:(xs|sm|base|lg|xl)|\[(\d+)px\])$/)
-            )
-            .filter(Boolean)
-            .map(([token, named, px]) => [
-              token,
-              named ? PX[named] : Number(px),
-            ])
+      const sizesIn = (classes) =>
+        classes
+          .split(/\s+/)
+          .map((token) =>
+            token.match(/^text-(?:(xs|sm|base|lg|xl)|\[(\d+)px\])$/)
+          )
+          .filter(Boolean)
+          .map(([token, named, px]) => [token, named ? PX[named] : Number(px)]);
+      const classLists = (fragment) =>
+        [...fragment.matchAll(/class="([^"]*)"/g)].map(
+          ([, classes]) => classes
         );
       const problems = [];
-      for (const key of ["summary", "work", "blog", "education"]) {
-        const small = screenSizes(sections.get(SECTION_TITLES[key]) ?? "")
-          .filter(([, px]) => px < 13)
+      for (const key of Object.keys(SECTION_TITLES)) {
+        const section = sections.get(SECTION_TITLES[key]);
+        if (section === undefined) continue;
+        const lists = classLists(section);
+        const small = lists
+          .flatMap(sizesIn)
+          .filter(([, px]) => px < 14)
           .map(([token]) => token);
         if (small.length > 0)
           problems.push(
             `${SECTION_TITLES[key]}: ${[...new Set(small)].join(", ")}`
           );
+        // Descriptions and bullets are the reading text: text-pretty blocks.
+        const prose = lists
+          .filter((classes) => /\btext-pretty\b/.test(classes))
+          .flatMap(sizesIn)
+          .filter(([, px]) => px < 15)
+          .map(([token]) => token);
+        if (prose.length > 0)
+          problems.push(
+            `${SECTION_TITLES[key]} text: ${[...new Set(prose)].join(", ")}`
+          );
       }
       const headings = [...html.matchAll(/<h2\b[^>]*>/g)].map(([tag]) => tag);
       const small = headings.filter(
-        (tag) => !screenSizes(tag).some(([, px]) => px >= 20)
+        (tag) =>
+          !classLists(tag)
+            .flatMap(sizesIn)
+            .some(([, px]) => px >= 22)
       );
       if (small.length > 0)
-        problems.push(`${small.length} section headings under 20px`);
+        problems.push(`${small.length} section headings under 22px`);
       if (problems.length > 0) return problems.join("; ");
     },
   ],

@@ -15,22 +15,22 @@ function EducationItem({ education }: EducationItemProps) {
   return (
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-        <h3 className="font-sans text-base font-semibold leading-snug print:text-[12px] print:leading-none">
+        <h3 className="font-sans text-[17px] font-semibold leading-snug print:text-[12px] print:leading-none">
           <ExternalLink href={link}>{school}</ExternalLink>
         </h3>
         <div className="flex items-baseline gap-x-2">
           <DateRange start={start} end={end} label="Period" />
           {note && (
-            <span className="text-[13px] text-muted-foreground print:text-[10px]">
+            <span className="text-sm text-muted-foreground print:text-[10px]">
               · {note}
             </span>
           )}
         </div>
       </div>
-      <div className="mt-1 text-[15px] text-body print:mt-0.5 print:text-[12px] print:leading-tight">
+      <div className="mt-1 text-base text-body print:mt-0.5 print:text-[12px] print:leading-tight">
         {degree}
       </div>
-      <div className="text-pretty text-[13px] leading-relaxed text-body print:text-[10px] print:leading-tight">
+      <div className="text-pretty text-[15px] text-body print:text-[10px] print:leading-tight">
         <HighlightList highlights={highlights} />
       </div>
     </>

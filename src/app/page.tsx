@@ -45,7 +45,7 @@ export default function ResumePage() {
             <div key={key}>{content[key]}</div>
           ))}
 
-          <p className="text-sm text-body print:hidden">
+          <p className="text-[15px] text-body print:hidden">
             Thanks for reading this far. If you need a break, I made a small
             game:{" "}
             <Link className="text-foreground underline" href="/play">

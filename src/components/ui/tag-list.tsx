@@ -14,7 +14,7 @@ export function TagList({ tags, label, className }: TagListProps) {
   return (
     <ul
       className={cn(
-        "text-[13px] leading-relaxed text-muted-foreground print:text-[9px] print:leading-snug",
+        "text-sm leading-relaxed text-muted-foreground print:text-[9px] print:leading-snug",
         className
       )}
       aria-label={label}

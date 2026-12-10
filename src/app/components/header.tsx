@@ -30,7 +30,7 @@ interface LocationLinkProps {
 
 function LocationLink({ location, locationLink }: LocationLinkProps) {
   return (
-    <p className="max-w-md items-center text-pretty text-[13px] text-foreground">
+    <p className="max-w-md items-center text-pretty text-sm text-foreground">
       <a
         className="inline-flex gap-x-1.5 align-baseline leading-none hover:underline"
         href={locationLink}
@@ -114,7 +114,7 @@ export function Header() {
         >
           {RESUME_DATA.name}
         </h1>
-        <p className="max-w-md text-pretty text-sm text-body print:text-[12px] print:leading-tight">
+        <p className="max-w-md text-pretty text-[15px] text-body print:text-[12px] print:leading-tight">
           {RESUME_DATA.about.split(" · ").map((part, index, parts) => (
             <span key={part}>
               <span className="whitespace-nowrap">

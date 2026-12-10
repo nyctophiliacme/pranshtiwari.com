@@ -14,13 +14,13 @@ function ProjectItem({ project }: ProjectItemProps) {
 
   return (
     <>
-      <h3 className="font-sans text-base font-semibold leading-snug print:text-[12px] print:leading-none">
+      <h3 className="font-sans text-[17px] font-semibold leading-snug print:text-[12px] print:leading-none">
         <ExternalLink href={link} label={`${title} project (opens in new tab)`}>
           {title}
         </ExternalLink>
       </h3>
       {link && <PrintUrl href={link} />}
-      <p className="mt-1 text-pretty text-[13px] text-body print:mt-0.5 print:text-[10px] print:leading-tight">
+      <p className="mt-1 text-pretty text-[15px] text-body print:mt-0.5 print:text-[10px] print:leading-tight">
         {description}
       </p>
       <TagList

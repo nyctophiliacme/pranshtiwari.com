@@ -13,10 +13,10 @@ function BlogItem({ post }: BlogItemProps) {
 
   return (
     <>
-      <h3 className="font-sans text-base font-semibold leading-snug print:text-[12px] print:leading-tight">
+      <h3 className="font-sans text-[17px] font-semibold leading-snug print:text-[12px] print:leading-tight">
         <ExternalLink href={url}>{title}</ExternalLink>
       </h3>
-      <p className="mt-0.5 text-[13px] text-muted-foreground print:text-[10px] print:leading-tight">
+      <p className="mt-0.5 text-sm text-muted-foreground print:text-[10px] print:leading-tight">
         {publisher} · {date}
       </p>
       <PrintUrl href={url} />
