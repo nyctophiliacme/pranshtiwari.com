@@ -268,14 +268,28 @@ export const RESUME_DATA: ResumeData = {
       ],
     },
   ],
-  projects: [],
+  projects: [
+    {
+      title: "OjasPlate",
+      description:
+        "An AI-powered nutrition tracker: snap a photo of your plate to see its calories, macros and micronutrients, then follow your trends week over week. I shaped the product, from the user journey to the interface, and engineered everything behind it: cross-platform apps, a Kotlin and Spring Boot backend, an AI food-recognition pipeline grounded in reference nutrition data, and AWS infrastructure.",
+      techStack: [
+        "Expo (iOS, Android, Web)",
+        "Kotlin",
+        "Spring Boot",
+        "PostgreSQL",
+        "AWS",
+      ],
+      link: "https://ojasplate.com",
+    },
+  ],
 };
 
 export const SECTION_TITLES = {
   summary: "About",
   work: "Experience",
+  projects: "Projects",
   blog: "Writing",
   skills: "Skills",
   education: "Education",
-  projects: "Projects",
 } satisfies Partial<Record<keyof ResumeData, string>>;
