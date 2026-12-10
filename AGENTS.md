@@ -1,6 +1,6 @@
 # Working on pranshtiwari.com
 
-A one-page resume site (Next.js 16, React 19, Tailwind 3, TypeScript), deployed on Vercel. Everything on it comes from one data file. Every other file decides how that data looks in one of four forms: the web page, plain text for `curl`, markdown, and the social card. A small game lives on `/play`, linked from the end of the resume and the command menu. `/resume` serves the owner's PDF resume from Google Drive.
+A one-page resume site (Next.js 16, React 19, Tailwind 3, TypeScript), deployed on Vercel. Everything on it comes from one data file. Every other file decides how that data looks in one of four forms: the web page, plain text for `curl`, markdown, and the social card. A small game lives on `/play`, linked from a card at the end of the resume and from the command menu. `/resume` serves the owner's PDF resume from Google Drive.
 
 Read this file before changing anything. The README covers the same ground in brief.
 
@@ -74,7 +74,7 @@ src/app/play/   the game, "A Day in the Life of a Developer"
   - Because the engine is plain data, the checks play whole runs in Node, and `pnpm balance` copies a run with `structuredClone` to look ahead.
 - **Fairness is built in:** a new obstacle waits until the road behind the last one is a full jump plus `landingRoom` long, so there is always time to land and jump again. A check plays twelve seeded runs to hold that, and that no label repeats.
 - **Input:** keys, clicks and taps all act on press. During a run the whole page takes touch, except links and buttons, and is locked against scrolling, zoom and text selection; mouse and pen play on the canvas only. A downward swipe ducks: it starts as a tap, which jumps, so ducking within `duckCancelsJump` of take-off cancels the jump. Jump keys and taps don't restart for a moment after a crash, so the end screen is seen.
-- **Out of search:** `/play` is `noindex` and isn't in the sitemap. The resume's closing line links to it, and is hidden in print. The text and markdown versions leave it out.
+- **Out of search:** `/play` is `noindex` and isn't in the sitemap. A card at the end of the resume (`src/app/components/game-card.tsx`), with the runner drawn from the game's own sprite, invites readers to play. The text and markdown versions leave it out.
 
 ## Common changes
 
