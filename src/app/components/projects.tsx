@@ -35,7 +35,7 @@ export function Projects({ projects }: ProjectsProps) {
       titleId="side-projects"
       className="scroll-mb-16"
     >
-      <div className="grid grid-cols-1 gap-x-6 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
+      <div className="flex flex-col gap-y-6">
         {projects.map((project) => (
           <article key={project.title}>
             <ProjectItem project={project} />

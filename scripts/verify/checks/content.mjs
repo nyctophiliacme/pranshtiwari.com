@@ -43,6 +43,17 @@ export default [
         ]
   ),
   [
+    "Projects comes right after Experience",
+    () => {
+      if (!hasData("projects")) return { skip: "no projects" };
+      const order = [...sections.keys()];
+      const before = order[order.indexOf(SECTION_TITLES.projects) - 1];
+      if (before !== SECTION_TITLES.work) {
+        return `it comes after "${before}"`;
+      }
+    },
+  ],
+  [
     "the page, the text, and the markdown list the sections in one order",
     () => {
       const titles = Object.entries(SECTION_TITLES)
