@@ -62,31 +62,24 @@ export default [
     ["projects", ({ title }) => title, ({ link }) => link],
     ["blog", ({ title }) => title, ({ url }) => url],
   ].map(([key, nameOf, linkOf]) => [
-    `every ${key} link prints a URL outside the heading that leads to it`,
+    `each ${key} entry links once, from its heading`,
     () => {
-      const missing = [];
       const problems = [];
       for (const [index, article] of articles(key).entries()) {
         const item = RESUME_DATA[key][index];
-        const title = nameOf(item);
         const link = linkOf(item);
         if (!link) continue;
         const heading = article.match(/<h3\b.*?<\/h3>/s)?.[0] ?? "";
-        const texts = [
-          ...article.replace(heading, "").matchAll(/>([^<]+)</g),
-        ].map(([, text]) => decode(text));
-        if (!heading || !texts.some((text) => showsUrl(text, link))) {
-          missing.push(link);
+        if (!hrefs(heading).map(decode).includes(link)) {
+          problems.push(`${nameOf(item)}'s heading doesn't link to ${link}`);
         }
         const links = hrefs(article).map(decode);
-        if (links.length !== 2) {
-          problems.push(`${title} has ${links.length} links, expected 2`);
-        }
-        for (const href of links.filter((href) => href !== link)) {
-          problems.push(`${title} links to ${href}`);
+        if (links.length !== 1) {
+          problems.push(
+            `${nameOf(item)} has ${links.length} links, expected 1`
+          );
         }
       }
-      if (missing.length > 0) problems.unshift(`missing ${missing.join(", ")}`);
       if (problems.length > 0) return problems.join("; ");
     },
   ]),

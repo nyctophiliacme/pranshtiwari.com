@@ -14,7 +14,7 @@ interface RoleTitleProps {
 
 function RoleTitle({ role }: RoleTitleProps) {
   return (
-    <h4 className="text-base leading-snug text-body print:text-[12px] print:leading-tight">
+    <h4 className="text-base leading-snug text-body">
       {role.team ? `${role.title} · ${role.team}` : role.title}
       <span className="whitespace-nowrap text-muted-foreground">
         {" "}
@@ -30,7 +30,7 @@ interface RoleDetailsProps {
 
 function RoleDetails({ role }: RoleDetailsProps) {
   return (
-    <div className="mt-1.5 text-pretty text-[15px] text-body print:mt-0.5 print:text-[10px] print:leading-tight">
+    <div className="mt-1.5 text-pretty text-[15px] text-body">
       {role.description && (
         <p className="italic">
           <InlineText text={role.description} />
@@ -52,9 +52,9 @@ function WorkExperienceItem({ work }: WorkExperienceItemProps) {
 
   return (
     <>
-      <div className="space-y-1 print:space-y-0.5">
+      <div className="space-y-1">
         <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-          <h3 className="font-sans text-[17px] font-semibold leading-snug print:text-[12px] print:leading-none">
+          <h3 className="font-sans text-[17px] font-semibold leading-snug">
             <ExternalLink href={link} label={`${company} on LinkedIn`}>
               {company}
             </ExternalLink>
@@ -71,14 +71,11 @@ function WorkExperienceItem({ work }: WorkExperienceItemProps) {
         <RoleDetails role={only} />
       ) : (
         <ol
-          className="mt-3 space-y-4 border-l border-border pl-4 print:mt-1 print:space-y-1.5 print:pl-3"
+          className="mt-3 space-y-4 border-l border-border pl-4"
           aria-label={`Roles at ${company}`}
         >
           {roles.map((role) => (
-            <li
-              key={`${role.title}-${role.start}`}
-              className="print:break-inside-avoid"
-            >
+            <li key={`${role.title}-${role.start}`}>
               <div className="flex flex-wrap items-baseline justify-between gap-x-2">
                 <RoleTitle role={role} />
                 <DateRange
@@ -92,7 +89,7 @@ function WorkExperienceItem({ work }: WorkExperienceItemProps) {
           ))}
         </ol>
       )}
-      <TagList tags={badges} label="Skills" className="mt-2 print:mt-0.5" />
+      <TagList tags={badges} label="Skills" className="mt-2" />
     </>
   );
 }
@@ -104,9 +101,9 @@ interface WorkExperienceProps {
 export function WorkExperience({ work }: WorkExperienceProps) {
   return (
     <Section title={SECTION_TITLES.work} titleId="work-experience">
-      <div className="space-y-8 print:space-y-1.5">
+      <div className="space-y-8">
         {work.map((item) => (
-          <article key={item.company} className="print:break-inside-avoid">
+          <article key={item.company}>
             <WorkExperienceItem work={item} />
           </article>
         ))}

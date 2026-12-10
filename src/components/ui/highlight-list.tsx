@@ -9,7 +9,7 @@ export function HighlightList({ highlights }: HighlightListProps) {
   if (highlights.length === 0) return null;
 
   return (
-    <ul className="mt-1.5 list-outside list-disc space-y-1 pl-4 marker:text-muted-foreground print:mt-0.5 print:space-y-0">
+    <ul className="mt-1.5 list-outside list-disc space-y-1 pl-4 marker:text-muted-foreground">
       {highlights.map(({ lead, text }) => (
         <li key={lead ?? text}>
           {lead && (

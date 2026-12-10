@@ -21,7 +21,7 @@ const keepHyphenatedWords = (text: string) =>
 export function Skills({ skills }: SkillsProps) {
   return (
     <Section title={SECTION_TITLES.skills} titleId="skills-section">
-      <dl className="grid grid-cols-1 gap-y-2 text-[15px] sm:grid-cols-[max-content_1fr] sm:gap-x-4 sm:gap-y-1 print:grid-cols-[9.5rem_1fr] print:gap-x-3 print:gap-y-0 print:text-[10px] print:leading-snug">
+      <dl className="grid grid-cols-1 gap-y-2 text-[15px] sm:grid-cols-[max-content_1fr] sm:gap-x-4 sm:gap-y-1">
         {skills.map(({ name, items }) => (
           <div key={name} className="contents">
             <dt className="whitespace-nowrap font-medium text-foreground">

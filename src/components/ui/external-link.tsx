@@ -8,7 +8,7 @@ interface ExternalLinkProps {
   children: React.ReactNode;
 }
 
-/** A link that opens in a new tab, marked with ↗ on screen but not in print. */
+/** A link that opens in a new tab, marked with ↗. */
 export function ExternalLink({ href, label, children }: ExternalLinkProps) {
   if (!href) return children;
 
@@ -21,10 +21,7 @@ export function ExternalLink({ href, label, children }: ExternalLinkProps) {
       aria-label={label}
     >
       {children}
-      <span
-        className="font-normal text-muted-foreground print:hidden"
-        aria-hidden="true"
-      >
+      <span className="font-normal text-muted-foreground" aria-hidden="true">
         {"\u00a0↗"}
       </span>
     </a>

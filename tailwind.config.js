@@ -3,12 +3,12 @@ const role = (name) => `oklch(var(--${name}) / <alpha-value>)`;
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   // Matches the dark rules in globals.css: the device setting unless the
-  // visitor picked a theme, on screen only.
+  // visitor picked a theme.
   darkMode: [
     "variant",
     [
-      '@media screen and (prefers-color-scheme: dark) { &:not([data-theme="light"] *) }',
-      '@media screen { &:is([data-theme="dark"] *) }',
+      '@media (prefers-color-scheme: dark) { &:not([data-theme="light"] *) }',
+      '&:is([data-theme="dark"] *)',
     ],
   ],
   content: [

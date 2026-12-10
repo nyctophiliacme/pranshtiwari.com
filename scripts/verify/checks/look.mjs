@@ -149,7 +149,7 @@ export default [
     },
   ],
   [
-    "dark styles apply on screen only, from the device setting or the visitor's choice",
+    "dark styles follow the device setting until the visitor picks a theme",
     () => {
       const css = stylesheets.join("\n");
       if (!css) return "the page links no stylesheet";
@@ -165,14 +165,11 @@ export default [
         blocks.push({
           query: match[1].replace(/\s+/g, ""),
           body: css.slice(match.index, end),
-          start: match.index,
-          end,
         });
       }
-      const screen = blocks.filter(({ query }) => query.startsWith("screen"));
       const problems = [];
       if (
-        !screen.some(
+        !blocks.some(
           ({ query, body }) =>
             query.includes("prefers-color-scheme:dark") &&
             /:root:not\(\[data-theme=["']?light["']?\]\)/.test(body)
@@ -180,24 +177,14 @@ export default [
       ) {
         problems.push("no device-dark rule that yields to a light choice");
       }
-      if (
-        !screen.some(({ body }) =>
-          /:root\[data-theme=["']?dark["']?\]/.test(body)
-        )
-      ) {
+      if (!/:root\[data-theme=["']?dark["']?\]/.test(css)) {
         problems.push("no rule for a dark choice");
       }
-      const outside = [...css.matchAll(/data-theme/g)].filter(
-        ({ index }) =>
-          !screen.some(({ start, end }) => index > start && index < end)
-      );
-      if (outside.length > 0)
-        problems.push(`${outside.length} theme rules outside @media screen`);
       if (problems.length > 0) return problems.join("; ");
     },
   ],
   [
-    "the header has a dark-mode switch that doesn't print",
+    "the header has a dark-mode switch",
     () => {
       const header = html.match(/<header\b.*?<\/header>/s)?.[0] ?? "";
       const button = header.match(
@@ -205,7 +192,6 @@ export default [
       )?.[0];
       if (!button) return 'no "Dark mode" button in the header';
       if (!/type="button"/.test(button)) return "the button has no type";
-      if (!/\bprint:hidden\b/.test(button)) return "the button prints";
     },
   ],
   [
@@ -257,6 +243,23 @@ export default [
       );
       if (small.length > 0)
         problems.push(`${small.length} section headings under 22px`);
+      if (problems.length > 0) return problems.join("; ");
+    },
+  ],
+  [
+    "the page has no print layout: no print styles, page setup or print-only parts",
+    () => {
+      const problems = [];
+      const classes = [...html.matchAll(/class="([^"]*)"/g)]
+        .flatMap(([, list]) => list.split(/\s+/))
+        .filter((token) => token.startsWith("print:"));
+      if (classes.length > 0)
+        problems.push(`${classes.length} print: classes in the page`);
+      const css = stylesheets.join("\n");
+      if (/@media[^{]*\bprint\b/.test(css)) problems.push("@media print rules");
+      if (/@page\b/.test(css)) problems.push("an @page rule");
+      if (/@media[^{]*\bscreen\b/.test(css))
+        problems.push("styles scoped to screen");
       if (problems.length > 0) return problems.join("; ");
     },
   ],

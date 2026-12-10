@@ -13,10 +13,7 @@ export function TagList({ tags, label, className }: TagListProps) {
 
   return (
     <ul
-      className={cn(
-        "text-sm leading-relaxed text-muted-foreground print:text-[9px] print:leading-snug",
-        className
-      )}
+      className={cn("text-sm leading-relaxed text-muted-foreground", className)}
       aria-label={label}
     >
       {tags.map((tag, index) => (

@@ -18,10 +18,9 @@
     color-scheme: light;
   }
 
-  /* Dark on screen only, so print stays light. The device setting decides
-     until the visitor picks a theme, which sets data-theme on <html>.
-     The two dark blocks must stay identical. */
-  @media screen and (prefers-color-scheme: dark) {
+  /* The device setting decides until the visitor picks a theme, which sets
+     data-theme on <html>. The two dark blocks must stay identical. */
+  @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg: 15.5% 0.004 70;
       --ink: 94% 0.004 80;
@@ -33,16 +32,14 @@
     }
   }
 
-  @media screen {
-    :root[data-theme="dark"] {
-      --bg: 15.5% 0.004 70;
-      --ink: 94% 0.004 80;
-      --body: 76% 0.004 80;
-      --faint: 60% 0.004 80;
-      --rule: 27% 0.004 70;
-      --wash: 20% 0.004 70;
-      color-scheme: dark;
-    }
+  :root[data-theme="dark"] {
+    --bg: 15.5% 0.004 70;
+    --ink: 94% 0.004 80;
+    --body: 76% 0.004 80;
+    --faint: 60% 0.004 80;
+    --rule: 27% 0.004 70;
+    --wash: 20% 0.004 70;
+    color-scheme: dark;
   }
 }
 
@@ -51,7 +48,7 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-mono print:bg-transparent;
+    @apply bg-background text-foreground font-mono;
   }
   ::selection {
     @apply bg-foreground text-background;
@@ -62,9 +59,4 @@
   a {
     @apply decoration-muted-foreground decoration-1 underline-offset-[.28em];
   }
-}
-
-@page {
-  size: A4;
-  margin: 10mm;
 }
