@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type React from "react";
 import { CommandMenu } from "@/components/command-menu";
 import { RESUME_DATA } from "@/data/resume-data";
@@ -6,6 +5,7 @@ import { getContactLinks, getSections, type SectionKey } from "@/lib/resume";
 import { generateResumeStructuredData } from "@/lib/structured-data";
 import { Blog } from "./components/blog";
 import { Education } from "./components/education";
+import { GameCard } from "./components/game-card";
 import { Header } from "./components/header";
 import { Projects } from "./components/projects";
 import { Skills } from "./components/skills";
@@ -45,14 +45,7 @@ export default function ResumePage() {
             <div key={key}>{content[key]}</div>
           ))}
 
-          <p className="text-[15px] text-body print:hidden">
-            Thanks for reading this far. If you need a break, I made a small
-            game:{" "}
-            <Link className="text-foreground underline" href="/play">
-              A Day in the Life of a Developer
-            </Link>
-            .
-          </p>
+          <GameCard />
         </section>
 
         <CommandMenu links={commandMenuLinks} />

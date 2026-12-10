@@ -96,17 +96,22 @@ export default [
     },
   ],
   [
-    "the resume ends with a link to the game, left out of print",
+    "the resume ends with a card inviting you to play the game",
     () => {
-      const line = html.match(
-        /<p\b[^>]*class="([^"]*)"[^>]*>(Thanks for reading this far\..*?)<\/p>\s*<\/section>/s
-      );
-      if (!line) return "no closing line after the last section";
-      const [, className, body] = line;
-      if (!/\bprint:hidden\b/.test(className)) return "the line prints";
-      if (!new RegExp(`<a\\b[^>]*href="/play"[^>]*>${TITLE}</a>`).test(body)) {
-        return `no "${TITLE}" link to /play`;
+      const card = html.match(
+        /<aside\b[^>]*aria-label="A small game"[^>]*>(.*?)<\/aside>\s*<\/section>/s
+      )?.[1];
+      if (!card) return 'no "A small game" card at the end of the resume';
+      if (!card.includes(TITLE)) return `the card doesn't name "${TITLE}"`;
+      const play = card.match(/<a\b[^>]*href="\/play"[^>]*>(.*?)<\/a>/s);
+      if (!play) return "the card has no link to /play";
+      if (
+        !/aria-label="[^"]*A Day in the Life of a Developer[^"]*"/.test(play[0])
+      ) {
+        return "the Play link doesn't name the game for screen readers";
       }
+      if (!/<svg\b[^>]*aria-hidden="true"/.test(card))
+        return "no runner beside the text";
     },
   ],
   [
