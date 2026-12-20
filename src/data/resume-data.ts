@@ -61,12 +61,12 @@ export const RESUME_DATA: ResumeData = {
             "Login, sign-up, SSO, MFA and the user identity every service relies on.",
           highlights: [
             {
-              lead: "Retired PHP at Miro.",
-              text: `Migrated 50+ endpoints, handling about a million requests a month, out of a legacy PHP service into their right homes across the platform. With no PHP expertise in-house, this significantly cut on-call load and operational risk. Because that service only ran in Europe, it also made Miro Help Center, Community and several other features available to customers in every region.`,
+              lead: "Designed how Miro serves viewers who aren't signed in.",
+              text: "People opening shared or embedded boards without a login couldn't use most features, because those services couldn't verify their access. Designed and implemented a system that adds each viewer's verified board access to the signed digital ID that every service trusts on every request. This unblocked full Miro for anonymous viewers.",
             },
             {
-              lead: "Unlocked critical features on embedded Miro boards.",
-              text: "Boards embedded in other apps couldn't use most of the product's features, because those services had no way to verify a viewer's access. Extended the passport, the signed digital ID that every service trusts on every request, to carry that access. Any feature can now support embedded boards with no extra work, starting with Talktrack.",
+              lead: "Retired PHP at Miro.",
+              text: `Migrated 50+ endpoints, handling about a million requests a month, out of a legacy PHP service into their right homes across the platform. With no PHP expertise in-house, this significantly cut on-call load and operational risk. Because that service only ran in Europe, it also made Miro Help Center, Community and several other features available to customers in every region.`,
             },
             {
               lead: "Launched Miro in Japan.",
