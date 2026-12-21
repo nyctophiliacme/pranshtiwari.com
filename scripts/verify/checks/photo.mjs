@@ -44,12 +44,10 @@ export default [
       )?.[1];
       if (!circle) return "the photo has no wrapper";
       const tokens = new Set(circle.split(/\s+/));
-      const missing = [
-        "size-32",
-        "rounded-full",
-        "overflow-hidden",
-        "bg-muted",
-      ].filter((token) => !tokens.has(token));
+      // Its size per screen width is checked in look.mjs.
+      const missing = ["rounded-full", "overflow-hidden", "bg-muted"].filter(
+        (token) => !tokens.has(token)
+      );
       if (missing.length > 0) return `the circle lacks ${missing.join(", ")}`;
     },
   ],

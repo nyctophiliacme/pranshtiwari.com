@@ -91,8 +91,8 @@ export function Header() {
   const contactLinks = getContactLinks(RESUME_DATA);
 
   return (
-    <header className="flex items-center justify-between gap-x-4">
-      <div className="flex-1 space-y-1.5">
+    <header className="flex flex-col-reverse items-start gap-4 min-[400px]:flex-row min-[400px]:items-center min-[400px]:justify-between">
+      <div className="space-y-1.5 min-[400px]:flex-1">
         <h1
           className="font-sans text-[26px] font-bold leading-none tracking-[-0.01em] sm:text-[30px]"
           id="resume-name"
@@ -118,10 +118,11 @@ export function Header() {
         <ContactButtons links={contactLinks} />
       </div>
 
-      {/* The cutout sits low in a tinted circle so the shoulders end on its curve. */}
-      <div className="size-32 shrink-0 overflow-hidden rounded-full bg-muted">
+      {/* The cutout sits low in a tinted circle so the shoulders end on its curve. Below 400px the title,
+          gap and photo don't fit side by side, so the photo goes above the name, smaller. */}
+      <div className="size-24 shrink-0 overflow-hidden rounded-full bg-muted min-[400px]:size-32">
         <Image
-          className="size-32 translate-y-2 scale-[1.04] object-cover object-top"
+          className="size-full translate-y-2 scale-[1.04] object-cover object-top"
           src={RESUME_DATA.avatar}
           alt={`${RESUME_DATA.name}'s profile picture`}
           width={128}

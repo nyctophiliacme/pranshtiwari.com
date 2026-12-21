@@ -302,6 +302,34 @@ export default [
     },
   ],
   [
+    // The title's longest unbreakable part, the gap and the photo need about 394px, so narrower phones stack them.
+    "on phones narrower than 400px the photo sits above the name, so it is never cut off",
+    () => {
+      const header = html.match(/<header\b[^>]*>/)?.[0];
+      if (!header) return "no header";
+      const problems = [];
+      if (!/\bflex-col-reverse\b/.test(header))
+        problems.push("header doesn't stack the photo above the name");
+      if (!/\bmin-\[400px\]:flex-row\b/.test(header))
+        problems.push("header doesn't go side by side from 400px");
+      const photo = html.match(
+        /<div class="([^"]*)"><img\b[^>]*alt="[^"]*profile picture"/
+      )?.[1];
+      if (!photo) return "no photo";
+      if (
+        !/\bsize-24\b/.test(photo) ||
+        !/\bmin-\[400px\]:size-32\b/.test(photo)
+      )
+        problems.push(
+          "photo isn't 96px when stacked and 128px beside the name"
+        );
+      const css = stylesheets.join("\n");
+      if (!/@media \(min-width:\s*400px\)/.test(css))
+        problems.push("the stylesheet has no 400px rule");
+      if (problems.length > 0) return problems.join("; ");
+    },
+  ],
+  [
     "the name and headings use Inter, and Geist Sans is gone",
     () => {
       const css = stylesheets.join("\n");
