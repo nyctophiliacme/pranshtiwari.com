@@ -1,4 +1,5 @@
 import { DateRange } from "@/components/ui/date-range";
+import { EntryLogo } from "@/components/ui/entry-logo";
 import { ExternalLink } from "@/components/ui/external-link";
 import { HighlightList } from "@/components/ui/highlight-list";
 import { Section } from "@/components/ui/section";
@@ -10,12 +11,14 @@ interface EducationItemProps {
 }
 
 function EducationItem({ education }: EducationItemProps) {
-  const { school, link, start, end, note, degree, highlights } = education;
+  const { school, logo, link, start, end, note, degree, highlights } =
+    education;
 
   return (
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-        <h3 className="font-sans text-[17px] font-semibold leading-snug">
+        <h3 className="flex items-baseline gap-2.5 font-sans text-[17px] font-semibold leading-snug">
+          <EntryLogo src={logo} />
           <ExternalLink href={link}>{school}</ExternalLink>
         </h3>
         <div className="flex items-baseline gap-x-2">

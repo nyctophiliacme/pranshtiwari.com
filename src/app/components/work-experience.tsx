@@ -1,4 +1,5 @@
 import { DateRange } from "@/components/ui/date-range";
+import { EntryLogo } from "@/components/ui/entry-logo";
 import { ExternalLink } from "@/components/ui/external-link";
 import { HighlightList } from "@/components/ui/highlight-list";
 import { InlineText } from "@/components/ui/inline-text";
@@ -46,7 +47,7 @@ interface WorkExperienceItemProps {
 }
 
 function WorkExperienceItem({ work }: WorkExperienceItemProps) {
-  const { company, link, badges, roles } = work;
+  const { company, logo, link, badges, roles } = work;
   const range = getEmploymentRange(work);
   const [only] = roles;
 
@@ -54,7 +55,8 @@ function WorkExperienceItem({ work }: WorkExperienceItemProps) {
     <>
       <div className="space-y-1">
         <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-          <h3 className="font-sans text-[17px] font-semibold leading-snug">
+          <h3 className="flex items-baseline gap-2.5 font-sans text-[17px] font-semibold leading-snug">
+            <EntryLogo src={logo} />
             <ExternalLink href={link} label={`${company} on LinkedIn`}>
               {company}
             </ExternalLink>

@@ -14,6 +14,40 @@ import {
 
 export default [
   [
+    "every company, project and school heading starts with its logo, and the text and markdown versions have none",
+    () => {
+      const names = [
+        ...RESUME_DATA.work.map(({ company }) => company),
+        ...RESUME_DATA.projects.map(({ title }) => title),
+        ...RESUME_DATA.education.map(({ school }) => school),
+      ];
+      const headings = [...html.matchAll(/<h3\b[^>]*>(.*?)<\/h3>/gs)].map(
+        ([, inner]) => inner
+      );
+      const problems = names.flatMap((name) => {
+        const heading = headings.find((inner) =>
+          decode(inner.replace(/<[^>]+>/g, "")).includes(name)
+        );
+        if (!heading) return [`no heading for ${name}`];
+        const logo = heading.match(/^<img\b[^>]*>/)?.[0];
+        if (!logo) return [`${name} has no logo before its name`];
+        // The name sits right beside it, so the logo is decorative.
+        if (!/\balt=""/.test(logo)) return [`${name}'s logo has alt text`];
+        if (!/\bwidth="24"/.test(logo) || !/\bheight="24"/.test(logo))
+          return [`${name}'s logo isn't 24px`];
+        return [];
+      });
+      for (const [route, body] of [
+        ["/index.txt", read("/index.txt")],
+        ["/index.md", read("/index.md")],
+      ]) {
+        if (/\.(png|jpe?g|svg)\b|!\[/.test(body))
+          problems.push(`${route} shows an image`);
+      }
+      if (problems.length > 0) return problems.join("; ");
+    },
+  ],
+  [
     "exactly one <h1>",
     () => {
       const count = html.match(/<h1[\s>]/g)?.length ?? 0;

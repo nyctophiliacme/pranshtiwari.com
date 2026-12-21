@@ -1,5 +1,11 @@
 import type { ResumeData } from "@/lib/types";
 import avatar from "./avatar.png";
+import amazonLogo from "./logos/amazon.png";
+import miroLogo from "./logos/miro.png";
+import nitKurukshetraLogo from "./logos/nit-kurukshetra.png";
+import ojasPlateLogo from "./logos/ojasplate.png";
+import oracleLogo from "./logos/oracle.png";
+import topprLogo from "./logos/toppr.png";
 
 const BLOG = {
   sunsettingPhp:
@@ -43,6 +49,7 @@ export const RESUME_DATA: ResumeData = {
   work: [
     {
       company: "Miro",
+      logo: miroLogo,
       link: "https://www.linkedin.com/company/mirohq/",
       badges: [
         "Java",
@@ -90,6 +97,7 @@ export const RESUME_DATA: ResumeData = {
     },
     {
       company: "Amazon",
+      logo: amazonLogo,
       link: "https://www.linkedin.com/company/amazon/",
       badges: ["Java", "Scala", "Spark", "AWS", "React"],
       roles: [
@@ -140,6 +148,7 @@ export const RESUME_DATA: ResumeData = {
     },
     {
       company: "Toppr",
+      logo: topprLogo,
       link: "https://www.linkedin.com/company/toppr-com/",
       badges: ["Node.js", "Socket.io", "Redis", "Kubernetes"],
       roles: [
@@ -159,6 +168,7 @@ export const RESUME_DATA: ResumeData = {
     },
     {
       company: "Oracle",
+      logo: oracleLogo,
       link: "https://www.linkedin.com/company/oracle/",
       badges: ["Java", "Oracle ADF", "Oracle JET", "Oracle Database"],
       roles: [
@@ -249,6 +259,7 @@ export const RESUME_DATA: ResumeData = {
   education: [
     {
       school: "National Institute of Technology, Kurukshetra",
+      logo: nitKurukshetraLogo,
       degree: "B.Tech, Information Technology",
       start: "2013",
       end: "2017",
@@ -271,6 +282,7 @@ export const RESUME_DATA: ResumeData = {
   projects: [
     {
       title: "OjasPlate",
+      logo: ojasPlateLogo,
       description:
         "An AI-powered nutrition tracker: snap a photo of your plate to see its calories, macros and micronutrients, then follow your trends week over week. I shaped the product, from the user journey to the interface, and engineered everything behind it: cross-platform apps, a Kotlin and Spring Boot backend, an AI food-recognition pipeline grounded in reference nutrition data, and AWS infrastructure.",
       techStack: [

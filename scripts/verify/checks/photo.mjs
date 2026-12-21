@@ -1,4 +1,5 @@
 // The photo: a clean, transparent cutout, served sharp.
+import { readdirSync, readFileSync } from "node:fs";
 import { inflateSync } from "node:zlib";
 import {
   avatarBytes,
@@ -8,9 +9,41 @@ import {
   pngChunks,
   RESUME_DATA,
   read,
+  repoFile,
 } from "../site.mjs";
 
 export default [
+  [
+    "each logo is a small square PNG without metadata, and every one is in use",
+    () => {
+      const dir = repoFile("src/data/logos/");
+      const files = readdirSync(dir);
+      if (files.length === 0) return "no logos in src/data/logos";
+      const data = readFileSync(repoFile("src/data/resume-data.ts"), "utf8");
+      const problems = files.flatMap((file) => {
+        if (!file.endsWith(".png")) return [`${file} is not a PNG`];
+        const chunks = pngChunks(readFileSync(new URL(file, dir)));
+        const header = chunks.find(({ type }) => type === "IHDR")?.data;
+        if (!header) return [`${file} is not a PNG`];
+        const [width, height] = [
+          header.readUInt32BE(0),
+          header.readUInt32BE(4),
+        ];
+        const found = [];
+        // 96px keeps a 24px logo sharp on 3x screens; much more is wasted bytes.
+        if (width !== height || width < 72 || width > 128)
+          found.push(`${file} is ${width}x${height}, not 72 to 128px square`);
+        const meta = chunks
+          .map(({ type }) => type)
+          .filter((type) => ["eXIf", "tEXt", "iTXt", "zTXt"].includes(type));
+        if (meta.length > 0) found.push(`${file} carries ${meta.join(", ")}`);
+        if (!data.includes(`"./logos/${file}"`))
+          found.push(`${file} isn't used in resume-data.ts`);
+        return found;
+      });
+      if (problems.length > 0) return problems.join("; ");
+    },
+  ],
   [
     "the avatar carries no EXIF, XMP or text metadata",
     () => {

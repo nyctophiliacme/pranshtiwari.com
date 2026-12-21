@@ -34,6 +34,8 @@ export interface Role {
 
 export interface WorkEntry {
   company: string;
+  /** A square logo, about 96px, imported from src/data/logos. Shown at 24px before the name. */
+  logo?: StaticImageData;
   /** The company's LinkedIn page. Omit to show the name without a link. */
   link?: string;
   /** Shown under the roles, labelled "Skills". */
@@ -44,6 +46,8 @@ export interface WorkEntry {
 
 export interface EducationEntry {
   school: string;
+  /** A square logo, about 96px, imported from src/data/logos. Shown at 24px before the name. */
+  logo?: StaticImageData;
   link?: string;
   degree: string;
   start: string;
@@ -68,6 +72,8 @@ export interface SkillGroup {
 
 export interface Project {
   title: string;
+  /** A square logo, about 96px, imported from src/data/logos. Shown at 24px before the name. */
+  logo?: StaticImageData;
   techStack: string[];
   description: string;
   link?: string;
