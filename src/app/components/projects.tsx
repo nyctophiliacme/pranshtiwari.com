@@ -1,3 +1,4 @@
+import { EntryLogo } from "@/components/ui/entry-logo";
 import { ExternalLink } from "@/components/ui/external-link";
 import { Section } from "@/components/ui/section";
 import { TagList } from "@/components/ui/tag-list";
@@ -9,11 +10,12 @@ interface ProjectItemProps {
 }
 
 function ProjectItem({ project }: ProjectItemProps) {
-  const { title, description, techStack, link } = project;
+  const { title, logo, description, techStack, link } = project;
 
   return (
     <>
-      <h3 className="font-sans text-[17px] font-semibold leading-snug">
+      <h3 className="flex items-baseline gap-2.5 font-sans text-[17px] font-semibold leading-snug">
+        <EntryLogo src={logo} />
         <ExternalLink href={link} label={`${title} project (opens in new tab)`}>
           {title}
         </ExternalLink>

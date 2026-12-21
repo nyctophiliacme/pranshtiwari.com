@@ -52,7 +52,7 @@ src/app/play/   the game, "A Day in the Life of a Developer"
 
 - `next.config.js` serves `/index.txt` to `curl` and `/index.md` to requests that send `Accept: text/markdown`.
 - `src/lib/resume.ts` holds the shared helpers: which sections show, the current role, contact links and URL display. It is server-only. `src/lib/dates.ts` formats date ranges for every version.
-- `src/components/` holds the parts the sections share. `src/components/ui/` has the small building blocks (`ExternalLink`, `PrintUrl`, `TagList`, `DateRange`, `Section`).
+- `src/components/` holds the parts the sections share. `src/components/ui/` has the small building blocks (`ExternalLink`, `EntryLogo`, `TagList`, `DateRange`, `Section`).
 - Sections whose lists are empty disappear everywhere: the page, text, markdown and headings. `SECTION_TITLES` at the bottom of the data file sets their order and names.
 - A few checks need data to exercise a feature: a company with several roles, an inline link, a bold lead-in, a skills list, and an entry without a link. If you remove the last such entry, the check says so. Update the check rather than adding fake data.
 
@@ -89,6 +89,11 @@ src/app/play/   the game, "A Day in the Life of a Developer"
 - If Drive can't be reached, `/resume` sends the visitor to the Drive link instead. To use a different file, change `resumePdf` in the data file.
 
 **Add a blog post or project.** Add an entry to `blog` or `projects`. The section appears once its list is non-empty.
+
+**Add or change a logo.** Companies, projects and schools show a 24px logo before their name, on the web page only.
+1. Save it as a square PNG, 96px, in `src/data/logos/`, with its metadata stripped; the check reads the PNG chunks and fails on EXIF or text, and on sizes outside 72–128px.
+2. Import it in `src/data/resume-data.ts` and set the entry's `logo`. A file nothing imports fails the check too.
+3. Use the brand's own square icon, unaltered. LinkedIn's company-page logos are a good source.
 
 **Replace the photo.**
 1. Save the new photo as `src/data/avatar.png`: a transparent PNG cutout, about 800px square, with the head near the top.
@@ -142,7 +147,7 @@ src/app/play/   the game, "A Day in the Life of a Developer"
 | `content.mjs` | every entry, link and skill shows up, in order, in the page, text and markdown |
 | `formats.mjs` | the text and markdown versions, and the inline-link parser |
 | `look.mjs` | fonts, sizes, colours, dark mode, motion |
-| `photo.mjs` | the cutout, its metadata, sharpness |
+| `photo.mjs` | the cutout, its metadata, sharpness, and the logos' files |
 | `game.mjs` | `/play`, its links from the resume and command menu, and the rules of a run, played on the engine |
 | `resume.mjs` | `/resume` serves the PDF from Drive, and the command menu opens it (skipped when Drive can't be reached) |
 | `repo.mjs` | no phone number, no template leftovers, package and docs (these docs included) |
